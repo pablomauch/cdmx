@@ -110,3 +110,8 @@ body.mapfull .topbar{display:none}
 #clock{display:none}
 .tb-right{min-width:0;flex-wrap:nowrap}
 #leftPill{white-space:nowrap}
+#bList{width:auto;border-radius:18px;padding:0 12px;font-size:13px;font-weight:800;letter-spacing:.01em}
+#bList.on{background:var(--gold,#e6a92e);color:#0b101a}
+.tb-right{gap:5px}
+.tb-title{flex:none}
+@media (max-width:380px){ .tb-title{font-size:20px} }

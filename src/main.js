@@ -439,8 +439,8 @@ function startGeo(onFirst){
     }, e=>geoFail(e.code===1?"Ubicación denegada":"Sin señal GPS"), {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
   }catch(e){ geoFail("GPS bloqueado aquí"); }
 }
-function geoFail(msg){ const cbs=geoFirstCbs; geoFirstCbs=[]; cbs.forEach(f=>f(null)); const g=$("#gps"); g.textContent="Manual"; g.className="pill warn"; $("#manualNote").innerHTML=`📍 ${msg}. Usa <b>Google Maps</b> y toca <b>Llegué</b> al llegar.`; $("#streetName").textContent="Sin GPS"; }
-function setGps(){ if($("#streetName").textContent==="Sin GPS") $("#streetName").textContent=curStreet||"Buscando calle…"; const g=$("#gps"); g.textContent="GPS ±"+Math.round(pos.acc)+"m"; g.className="pill "+(pos.acc<40?"ok":"warn"); $("#manualNote").textContent=pos.acc>60?"El GPS pierde precisión entre estas calles. Si ya estás ahí, toca Llegué.":""; }
+function geoFail(msg){ const cbs=geoFirstCbs; geoFirstCbs=[]; cbs.forEach(f=>f(null)); const g=$("#gps"); g.textContent="Sin GPS"; g.className="pill warn"; $("#manualNote").innerHTML=`📍 ${msg}. Usa <b>Google Maps</b> y toca <b>Llegué</b> al llegar.`; $("#streetName").textContent="Sin GPS"; }
+function setGps(){ if($("#streetName").textContent==="Sin GPS") $("#streetName").textContent=curStreet||"Buscando calle…"; const g=$("#gps"); g.textContent="GPS"; g.title="Precisión ±"+Math.round(pos.acc)+" m"; g.className="pill "+(pos.acc<40?"ok":"warn"); $("#manualNote").textContent=pos.acc>60?"El GPS pierde precisión entre estas calles. Si ya estás ahí, toca Llegué.":""; }
 function onOrient(e){ let h=null; if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading; else if(e.absolute&&e.alpha!=null) h=(360-e.alpha)%360; if(h!=null){ heading=h; compassOn=true; if(map&&pos) drawMe(); const c=document.getElementById("cone"); if(c){ c.style.display="block"; c.style.transform=`rotate(${h}deg)`; } } }
 async function startCompass(){ try{ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){ const r=await DeviceOrientationEvent.requestPermission(); if(r!=="granted") return; } window.addEventListener("deviceorientationabsolute",onOrient,true); window.addEventListener("deviceorientation",onOrient,true); }catch(e){} }
 async function keepAwake(){ try{ if("wakeLock" in navigator) await navigator.wakeLock.request("screen"); }catch(e){} }
@@ -458,7 +458,7 @@ function setBg(el,id){ el.setAttribute("style",thumbStyle(id)); el.innerHTML=thu
 function render(){
   $("#plan").classList.toggle("hidden",view!=="plan");
   $("#prog").classList.toggle("hidden",view==="plan"||!STOPS.length);
-  $("#bPlanTop").classList.toggle("on",view==="plan");
+  $("#bPlanTop").classList.toggle("on",view==="plan"); $("#bList").classList.toggle("hidden",!STOPS.length||view==="plan"); $("#bList").classList.toggle("on",view==="list");
   if(view==="plan"||!STOPS.length){ $("#walk").classList.add("hidden"); $("#stop").classList.add("hidden"); $("#list").classList.add("hidden"); if(view!=="plan"){ view="plan"; $("#plan").classList.remove("hidden"); } updatePlayer(); return; }
   const s=STOPS[idx];
   $("#walk").classList.toggle("hidden",view!=="guide"||mode!=="walk");

@@ -41,7 +41,7 @@ $("#bNextStory").onclick=()=>{ unlockAudio(); const s=STOPS[idx], ch=CHAPTERS[s.
     else if(n<LEAVE) t=`⏳ ${fmtD(LEAVE-n)} para volver`;
     else if(n<FLY) t=`✈️ ¡A la T1! Vuelo ${fmtD(FLY-n)}`;
     else t="✈️ Buen viaje";
-    if(p){ p.textContent=t.replace(" para volver",""); p.className="pill "+(n>=LAND&&n<LEAVE&&LEAVE-n<45*60?"warn":(n>=LEAVE&&n<FLY?"warn":"")); }
+    if(p){ p.textContent=n<LAND?`✈️ ${fmtD(LAND-n)}`:n<LEAVE?`⏳ ${fmtD(LEAVE-n)}`:n<FLY?"✈️ ¡A la T1!":"✈️"; p.className="pill "+(n>=LAND&&n<LEAVE&&LEAVE-n<45*60?"warn":(n>=LEAVE&&n<FLY?"warn":"")); }
     if(c) c.textContent=n<LAND?`⏳ Sábado 5 de diciembre · faltan ${fmtD(LAND-n)}`:t;
     if(n>=LAND&&n<FLY){
       const left=LEAVE-n;
@@ -54,3 +54,11 @@ $("#bNextStory").onclick=()=>{ unlockAudio(); const s=STOPS[idx], ch=CHAPTERS[s.
 })();
 /* botón ✕ arriba en todas las hojas */
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.dataset.x; if(k==="tips") openTips(false); else if(k==="pro") openProl(false); else openSheet(false); });
+/* reiniciar la experiencia: borra todo lo guardado menos la voz */
+{ let arm=false, t=null; const b=$("#bReset");
+  if(b) b.onclick=()=>{
+    if(!arm){ arm=true; b.textContent="Toca otra vez para borrar todo"; clearTimeout(t); t=setTimeout(()=>{ arm=false; b.textContent="↺ Reiniciar la experiencia"; },5000); return; }
+    try{ stopVoice(); }catch(e){}
+    try{ Object.keys(localStorage).filter(k=>k.startsWith("cdmx_")&&k!=="cdmx_prefs").forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    toast("✓ Listo: la app quedó como nueva"); setTimeout(()=>location.replace(location.pathname+"?v="+Date.now()),900);
+  }; }
