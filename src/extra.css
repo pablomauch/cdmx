@@ -103,3 +103,10 @@ body.mapfull .topbar{display:none}
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:#172033}
 .maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:#172033}
 .inp{width:100%;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;margin-top:8px}
+/* hojas: el ✕ queda fijo arriba a la derecha */
+.sheet .pdbar{margin-right:-12px}
+.sheet .pdbar .pdx{margin-top:0;color:#fff;font-size:18px;cursor:pointer}
+/* barra superior: sin el reloj, para que entre todo */
+#clock{display:none}
+.tb-right{min-width:0;flex-wrap:nowrap}
+#leftPill{white-space:nowrap}

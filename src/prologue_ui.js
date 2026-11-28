@@ -6,7 +6,7 @@ function renderProl(){
   $("#proList").innerHTML=PROLOGUE.map((c,i)=>`<button class="chap ${prolDone(i)?"done":""} ${speaking&&nowLabel==="🎧 "+c.t?"now":""}" data-p="${i}"><span class="pl">${prolDone(i)?"✓":i+1}</span><span><b>${c.t}</b><span class="s">~${(Math.round(c.x.split(/\s+/).length/150*2)/2).toString().replace(".",",")} min${i===PROLOGUE.length-1?" · para el descenso":""}</span></span></button>`).join("");
   document.querySelectorAll("#proList [data-p]").forEach(b=>b.onclick=()=>playProl(+b.dataset.p,true));
   const n=PROLOGUE.filter((c,i)=>prolDone(i)).length;
-  const sub=n===0?"Setecientos años en 15 minutos · ideal para el vuelo":n<PROLOGUE.length?`Escuchaste ${n} de ${PROLOGUE.length} capítulos · seguir`:"✓ Escuchado · volver a escucharlo";
+  const sub=n===0?"Setecientos años en 6 minutos · ideal para el vuelo":n<PROLOGUE.length?`Escuchaste ${n} de ${PROLOGUE.length} capítulos · seguir`:"✓ Escuchado · volver a escucharlo";
   if($("#prolSub")) $("#prolSub").textContent=sub;
   $("#bProl2").classList.toggle("heard",n===PROLOGUE.length);
 }

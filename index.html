@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CDMX">
 <meta name="theme-color" content="#0b101a">
-<meta name="build" content="20261128233501">
+<meta name="build" content="20261129002641">
 <title>CDMX · Escala de Alex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -281,6 +281,13 @@ body.mapfull .topbar{display:none}
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:#172033}
 .maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:#172033}
 .inp{width:100%;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;margin-top:8px}
+/* hojas: el ✕ queda fijo arriba a la derecha */
+.sheet .pdbar{margin-right:-12px}
+.sheet .pdbar .pdx{margin-top:0;color:#fff;font-size:18px;cursor:pointer}
+/* barra superior: sin el reloj, para que entre todo */
+#clock{display:none}
+.tb-right{min-width:0;flex-wrap:nowrap}
+#leftPill{white-space:nowrap}
 /* ===== BUDAPEST: acentos ===== */
 :root{--gold:#e6b85c;--gold2:#f4d28c;--paprika:#d2462f;--night:#7c8cff}
 .title em{color:var(--gold2)}
@@ -495,7 +502,7 @@ html,body{overscroll-behavior-y:contain}
     </div>
     <button class="cta" id="go"><span>Armar mi recorrido</span><span class="arr">→</span></button>
     <button class="cta2 hidden" id="resume"></button>
-    <button class="prolbtn" id="bProl"><span class="pi">▶</span><span><b>Prólogo: la historia de la ciudad</b><span>15 minutos para escuchar en el vuelo desde Cancún</span></span></button>
+    <button class="prolbtn" id="bProl"><span class="pi">▶</span><span><b>Prólogo: la historia de la ciudad</b><span>6 minutos para escuchar en el vuelo desde Cancún</span></span></button>
     <div class="dots" id="dots"></div>
   </div>
   <div class="below">
@@ -542,7 +549,7 @@ html,body{overscroll-behavior-y:contain}
     <!-- PLANIFICADOR -->
     <div id="plan" class="hidden">
       <div class="phead"><h1>Tu escala en Ciudad de México</h1><p>Agrega lugares a tu recorrido. La app los ordena sola para caminar lo menos posible y te avisa si no llegas a las 16:00, la hora tope para volver al aeropuerto.</p></div>
-      <button class="prolbanner" id="bProl2"><span class="pi">▶</span><span><b>Prólogo: la historia de la ciudad</b><span id="prolSub">Setecientos años en 15 minutos · ideal para el vuelo</span></span></button>
+      <button class="prolbanner" id="bProl2"><span class="pi">▶</span><span><b>Prólogo: la historia de la ciudad</b><span id="prolSub">Setecientos años en 6 minutos · ideal para el vuelo</span></span></button>
       <button class="tipsbanner" id="bTips2">💡 <span><b>Guía práctica</b> · escala, traslados, comida, plata y seguridad</span><span class="arr">›</span></button>
       <div class="cover" id="cover"></div>
       <div class="dtabs" id="dayTabs"></div>
@@ -679,11 +686,12 @@ html,body{overscroll-behavior-y:contain}
 <!-- PRÓLOGO -->
 <div class="sheet-bg" id="proBg"></div>
 <div class="sheet" id="pro">
+  <div class="pdbar"><button class="pdx" data-x="pro" aria-label="Cerrar">✕</button></div>
   <div class="grab"></div>
   <div class="kick">Antes de empezar</div>
   <h2>La historia de la Ciudad de México</h2>
   <p style="color:var(--mute);margin:4px 0 14px">Setecientos años en seis capítulos, para entender todo lo que vas a ver. Lo ideal: escucharlo en el vuelo desde Cancún, con auriculares (descárgalo antes abriendo la app con internet). Si llevas el GPS activado, cuando el avión baje sobre el valle te aviso y te cuento qué mirar por la ventana.</p>
-  <button class="btn gold full" id="proAll">▶ Escuchar todo (15 min)</button>
+  <button class="btn gold full" id="proAll">▶ Escuchar todo (~6 min)</button>
   <div id="proList" style="margin-top:12px"></div>
   <button class="btn full" id="proClose" style="margin-top:14px">Cerrar</button>
 </div>
@@ -691,6 +699,7 @@ html,body{overscroll-behavior-y:contain}
 <!-- GUÍA PRÁCTICA -->
 <div class="sheet-bg" id="tipsBg"></div>
 <div class="sheet tipsheet" id="tips">
+  <div class="pdbar"><button class="pdx" data-x="tips" aria-label="Cerrar">✕</button></div>
   <div class="grab"></div>
   <div class="kick">Antes y durante</div>
   <h2>Guía práctica</h2>
@@ -702,6 +711,7 @@ html,body{overscroll-behavior-y:contain}
 <!-- AJUSTES -->
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet">
+  <div class="pdbar"><button class="pdx" data-x="sheet" aria-label="Cerrar">✕</button></div>
   <div class="grab"></div>
   <h2>La voz de la guía</h2>
   <div class="box" style="margin-top:10px;border-color:rgba(227,178,90,.45)">
@@ -729,7 +739,7 @@ html,body{overscroll-behavior-y:contain}
 
 <div class="toast" id="toast"></div>
 <script>
-const BUILD="20261128233501";
+const BUILD="20261129002641";
 /* ======================= CATÁLOGO DE LUGARES =======================
    cats: imperdible | extra | comida
    hours: [Dom,Lun,Mar,Mié,Jue,Vie,Sáb]  ""=cerrado · "24h" · "HH:MM-HH:MM"
@@ -1795,7 +1805,7 @@ function poiEl(p){ const d=document.createElement("div"); d.className="poi "+(to
 function initMap(){
   if(map) return;
   if(typeof maplibregl==="undefined"){ $("#map").innerHTML='<div style="padding:30px;color:#bfae98;text-align:center">No se pudo cargar el mapa. Usen Google Maps.</div>'; return; }
-  map=new maplibregl.Map({container:"map",style:STYLE_DET,center:[(STOPS[idx]||HOTEL).lng,(STOPS[idx]||HOTEL).lat],zoom:16,pitch:0,attributionControl:{compact:true},maxPitch:70});
+  map=new maplibregl.Map({container:"map",style:STYLE_DET,center:[(STOPS[idx]||HOTEL).lng,(STOPS[idx]||HOTEL).lat],zoom:16,pitch:0,attributionControl:{compact:true},maxPitch:0}); try{ map.touchPitch.disable(); }catch(e){}
   map.on("style.load",addRouteLayers);
   map.on("dragstart",()=>{ follow=false; $("#bFollow").classList.remove("on"); });
   map.on("rotatestart",e=>{ if(e.originalEvent){ follow=false; $("#bFollow").classList.remove("on"); } });
@@ -1807,10 +1817,12 @@ function initMap(){
 }
 function addRouteLayers(){
   if(!map) return;
-  if(curLayer==="det"){ try{ const lyr=map.getStyle().layers.find(l=>l.type==="fill-extrusion"); if(lyr) map.setPaintProperty(lyr.id,"fill-extrusion-opacity",0.75); }catch(e){} }
+  flatMap(map);
   if(!map.getSource("route")) map.addSource("route",{type:"geojson",data:routeGeo()});
   if(!map.getLayer("route-line")) map.addLayer({id:"route-line",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#4285f4","line-width":["interpolate",["linear"],["zoom"],14,5,18,11],"line-dasharray":[0,1.9]}});
 }
+/* mapa plano: sin edificios en 3D ni inclinación */
+function flatMap(m){ try{ m.getStyle().layers.filter(l=>l.type==="fill-extrusion").forEach(l=>m.setLayoutProperty(l.id,"visibility","none")); m.setPitch(0); }catch(e){} }
 function routeGeo(){ const coords = route&&route.line ? route.line.map(p=>[p.lng,p.lat]) : []; return {type:"Feature",geometry:{type:"LineString",coordinates:coords}}; }
 function drawRoute(){ if(map&&map.getSource("route")) map.getSource("route").setData(routeGeo()); }
 function rebuildStopMarkers(){ if(!map) return; stopMarkers.forEach(m=>m.remove()); stopMarkers=[]; STOPS.forEach((s,i)=>{ const m=new maplibregl.Marker({element:mkEl(i)}).setLngLat([s.lng,s.lat]).addTo(map); stopMarkers.push(m); }); }
@@ -1832,11 +1844,11 @@ function camUpdate(force){
   if(!map||!pos||!follow) return;
   const now=Date.now(); if(!force && now-lastCam<450) return; lastCam=now;
   const H=map.getContainer().clientHeight;
-  map.easeTo({center:[pos.lng,pos.lat], bearing: headUp&&camHead!=null?camHead:0, pitch: headUp?58:0, zoom: Math.max(map.getZoom(), headUp?17.6:17), padding:{top: Math.round(H*(headUp?0.28:0.12)), bottom: Math.round(H*0.12), left:0, right:0}, duration: force?800:450, easing:t=>t});
+  map.easeTo({center:[pos.lng,pos.lat], bearing: headUp&&camHead!=null?camHead:0, pitch: 0, zoom: Math.max(map.getZoom(), headUp?17.6:17), padding:{top: Math.round(H*(headUp?0.28:0.12)), bottom: Math.round(H*0.12), left:0, right:0}, duration: force?800:450, easing:t=>t});
 }
 function mapSetView(p,z){ if(map) map.jumpTo({center:[p.lng,p.lat],zoom:z||17}); }
 function fitRoute(){ if(!map||!STOPS[idx]) return; const pts=[[STOPS[idx].lng,STOPS[idx].lat]]; if(pos) pts.push([pos.lng,pos.lat]); if(route&&route.line) route.line.forEach(p=>pts.push([p.lng,p.lat])); const b=pts.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(pts[0],pts[0])); map.fitBounds(b,{padding:70,bearing:0,pitch:0,maxZoom:18,duration:700}); }
-$("#bLayer").onclick=()=>{ if(!map) return; curLayer=curLayer==="det"?"sat":"det"; map.setStyle(curLayer==="det"?STYLE_DET:STYLE_SAT); $("#bLayer").textContent=curLayer==="det"?"🛰️":"🗺️"; toast(curLayer==="det"?"Mapa 3D":"Vista satélite"); };
+$("#bLayer").onclick=()=>{ if(!map) return; curLayer=curLayer==="det"?"sat":"det"; map.setStyle(curLayer==="det"?STYLE_DET:STYLE_SAT); $("#bLayer").textContent=curLayer==="det"?"🛰️":"🗺️"; toast(curLayer==="det"?"Mapa":"Vista satélite"); };
 $("#bFollow").onclick=()=>{ follow=true; $("#bFollow").classList.add("on"); camUpdate(true); };
 $("#bFit").onclick=()=>{ follow=false; $("#bFollow").classList.remove("on"); fitRoute(); };
 $("#bHead").onclick=()=>{ if(!compassOn) startCompass(); headUp=!headUp; $("#bHead").textContent=headUp?"🧭":"N"; $("#bHead").classList.toggle("on",headUp); follow=true; $("#bFollow").classList.add("on"); toast(headUp?"El mapa gira según hacia dónde miras":"Norte arriba"); camUpdate(true); };
@@ -2450,9 +2462,9 @@ let pmap=null, pMarkers={}, hotelMk=null, pmeMk=null, routeSeq=0;
 function initPlanMap(){
  if(pmap) return;
  if(typeof maplibregl==="undefined"){ $("#pmap").innerHTML='<div class="nomap">No se pudo cargar el mapa en esta vista. Ábrela desde GitHub Pages.</div>'; return; }
- pmap=new maplibregl.Map({container:"pmap",style:STYLE_DET,center:[-99.137,19.434],zoom:14.6,attributionControl:{compact:true}});
+ pmap=new maplibregl.Map({container:"pmap",style:STYLE_DET,center:[-99.137,19.434],zoom:14.6,maxPitch:0,attributionControl:{compact:true}});
  pmap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
- pmap.on("load",()=>{ const empty={type:"Feature",geometry:{type:"LineString",coordinates:[]}};
+ pmap.on("load",()=>{ flatMap(pmap); try{ pmap.touchPitch.disable(); }catch(e){} const empty={type:"Feature",geometry:{type:"LineString",coordinates:[]}};
   pmap.addSource("proute",{type:"geojson",data:empty}); pmap.addSource("proute-n",{type:"geojson",data:empty});
   pmap.addLayer({id:"proute-c",type:"line",source:"proute",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#0b101a","line-width":8,"line-opacity":.3}});
   pmap.addLayer({id:"proute",type:"line",source:"proute",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e6a92e","line-width":4.5}});
@@ -2637,6 +2649,8 @@ $("#bNextStory").onclick=()=>{ unlockAudio(); const s=STOPS[idx], ch=CHAPTERS[s.
   }
   tick(); setInterval(tick,30000);
 })();
+/* botón ✕ arriba en todas las hojas */
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.dataset.x; if(k==="tips") openTips(false); else if(k==="pro") openProl(false); else openSheet(false); });
 
 /* ---- reproductor del prólogo ---- */
 let prolOn=false, lastProl="";
@@ -2646,7 +2660,7 @@ function renderProl(){
   $("#proList").innerHTML=PROLOGUE.map((c,i)=>`<button class="chap ${prolDone(i)?"done":""} ${speaking&&nowLabel==="🎧 "+c.t?"now":""}" data-p="${i}"><span class="pl">${prolDone(i)?"✓":i+1}</span><span><b>${c.t}</b><span class="s">~${(Math.round(c.x.split(/\s+/).length/150*2)/2).toString().replace(".",",")} min${i===PROLOGUE.length-1?" · para el descenso":""}</span></span></button>`).join("");
   document.querySelectorAll("#proList [data-p]").forEach(b=>b.onclick=()=>playProl(+b.dataset.p,true));
   const n=PROLOGUE.filter((c,i)=>prolDone(i)).length;
-  const sub=n===0?"Setecientos años en 15 minutos · ideal para el vuelo":n<PROLOGUE.length?`Escuchaste ${n} de ${PROLOGUE.length} capítulos · seguir`:"✓ Escuchado · volver a escucharlo";
+  const sub=n===0?"Setecientos años en 6 minutos · ideal para el vuelo":n<PROLOGUE.length?`Escuchaste ${n} de ${PROLOGUE.length} capítulos · seguir`:"✓ Escuchado · volver a escucharlo";
   if($("#prolSub")) $("#prolSub").textContent=sub;
   $("#bProl2").classList.toggle("heard",n===PROLOGUE.length);
 }

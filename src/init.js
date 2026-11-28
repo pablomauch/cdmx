@@ -52,3 +52,5 @@ $("#bNextStory").onclick=()=>{ unlockAudio(); const s=STOPS[idx], ch=CHAPTERS[s.
   }
   tick(); setInterval(tick,30000);
 })();
+/* botón ✕ arriba en todas las hojas */
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.dataset.x; if(k==="tips") openTips(false); else if(k==="pro") openProl(false); else openSheet(false); });

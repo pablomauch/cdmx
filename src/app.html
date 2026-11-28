@@ -18,7 +18,7 @@
     <!-- PLANIFICADOR -->
     <div id="plan" class="hidden">
       <div class="phead"><h1>Tu escala en Ciudad de México</h1><p>Agrega lugares a tu recorrido. La app los ordena sola para caminar lo menos posible y te avisa si no llegas a las 16:00, la hora tope para volver al aeropuerto.</p></div>
-      <button class="prolbanner" id="bProl2"><span class="pi">▶</span><span><b>Prólogo: la historia de la ciudad</b><span id="prolSub">Setecientos años en 15 minutos · ideal para el vuelo</span></span></button>
+      <button class="prolbanner" id="bProl2"><span class="pi">▶</span><span><b>Prólogo: la historia de la ciudad</b><span id="prolSub">Setecientos años en 6 minutos · ideal para el vuelo</span></span></button>
       <button class="tipsbanner" id="bTips2">💡 <span><b>Guía práctica</b> · escala, traslados, comida, plata y seguridad</span><span class="arr">›</span></button>
       <div class="cover" id="cover"></div>
       <div class="dtabs" id="dayTabs"></div>
@@ -155,11 +155,12 @@
 <!-- PRÓLOGO -->
 <div class="sheet-bg" id="proBg"></div>
 <div class="sheet" id="pro">
+  <div class="pdbar"><button class="pdx" data-x="pro" aria-label="Cerrar">✕</button></div>
   <div class="grab"></div>
   <div class="kick">Antes de empezar</div>
   <h2>La historia de la Ciudad de México</h2>
   <p style="color:var(--mute);margin:4px 0 14px">Setecientos años en seis capítulos, para entender todo lo que vas a ver. Lo ideal: escucharlo en el vuelo desde Cancún, con auriculares (descárgalo antes abriendo la app con internet). Si llevas el GPS activado, cuando el avión baje sobre el valle te aviso y te cuento qué mirar por la ventana.</p>
-  <button class="btn gold full" id="proAll">▶ Escuchar todo (15 min)</button>
+  <button class="btn gold full" id="proAll">▶ Escuchar todo (~6 min)</button>
   <div id="proList" style="margin-top:12px"></div>
   <button class="btn full" id="proClose" style="margin-top:14px">Cerrar</button>
 </div>
@@ -167,6 +168,7 @@
 <!-- GUÍA PRÁCTICA -->
 <div class="sheet-bg" id="tipsBg"></div>
 <div class="sheet tipsheet" id="tips">
+  <div class="pdbar"><button class="pdx" data-x="tips" aria-label="Cerrar">✕</button></div>
   <div class="grab"></div>
   <div class="kick">Antes y durante</div>
   <h2>Guía práctica</h2>

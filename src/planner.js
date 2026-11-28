@@ -185,9 +185,9 @@ let pmap=null, pMarkers={}, hotelMk=null, pmeMk=null, routeSeq=0;
 function initPlanMap(){
  if(pmap) return;
  if(typeof maplibregl==="undefined"){ $("#pmap").innerHTML='<div class="nomap">No se pudo cargar el mapa en esta vista. Ábrela desde GitHub Pages.</div>'; return; }
- pmap=new maplibregl.Map({container:"pmap",style:STYLE_DET,center:[-99.137,19.434],zoom:14.6,attributionControl:{compact:true}});
+ pmap=new maplibregl.Map({container:"pmap",style:STYLE_DET,center:[-99.137,19.434],zoom:14.6,maxPitch:0,attributionControl:{compact:true}});
  pmap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
- pmap.on("load",()=>{ const empty={type:"Feature",geometry:{type:"LineString",coordinates:[]}};
+ pmap.on("load",()=>{ flatMap(pmap); try{ pmap.touchPitch.disable(); }catch(e){} const empty={type:"Feature",geometry:{type:"LineString",coordinates:[]}};
   pmap.addSource("proute",{type:"geojson",data:empty}); pmap.addSource("proute-n",{type:"geojson",data:empty});
   pmap.addLayer({id:"proute-c",type:"line",source:"proute",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#0b101a","line-width":8,"line-opacity":.3}});
   pmap.addLayer({id:"proute",type:"line",source:"proute",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e6a92e","line-width":4.5}});

@@ -173,7 +173,7 @@ function poiEl(p){ const d=document.createElement("div"); d.className="poi "+(to
 function initMap(){
   if(map) return;
   if(typeof maplibregl==="undefined"){ $("#map").innerHTML='<div style="padding:30px;color:#bfae98;text-align:center">No se pudo cargar el mapa. Usen Google Maps.</div>'; return; }
-  map=new maplibregl.Map({container:"map",style:STYLE_DET,center:[(STOPS[idx]||HOTEL).lng,(STOPS[idx]||HOTEL).lat],zoom:16,pitch:0,attributionControl:{compact:true},maxPitch:70});
+  map=new maplibregl.Map({container:"map",style:STYLE_DET,center:[(STOPS[idx]||HOTEL).lng,(STOPS[idx]||HOTEL).lat],zoom:16,pitch:0,attributionControl:{compact:true},maxPitch:0}); try{ map.touchPitch.disable(); }catch(e){}
   map.on("style.load",addRouteLayers);
   map.on("dragstart",()=>{ follow=false; $("#bFollow").classList.remove("on"); });
   map.on("rotatestart",e=>{ if(e.originalEvent){ follow=false; $("#bFollow").classList.remove("on"); } });
@@ -185,10 +185,12 @@ function initMap(){
 }
 function addRouteLayers(){
   if(!map) return;
-  if(curLayer==="det"){ try{ const lyr=map.getStyle().layers.find(l=>l.type==="fill-extrusion"); if(lyr) map.setPaintProperty(lyr.id,"fill-extrusion-opacity",0.75); }catch(e){} }
+  flatMap(map);
   if(!map.getSource("route")) map.addSource("route",{type:"geojson",data:routeGeo()});
   if(!map.getLayer("route-line")) map.addLayer({id:"route-line",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#4285f4","line-width":["interpolate",["linear"],["zoom"],14,5,18,11],"line-dasharray":[0,1.9]}});
 }
+/* mapa plano: sin edificios en 3D ni inclinación */
+function flatMap(m){ try{ m.getStyle().layers.filter(l=>l.type==="fill-extrusion").forEach(l=>m.setLayoutProperty(l.id,"visibility","none")); m.setPitch(0); }catch(e){} }
 function routeGeo(){ const coords = route&&route.line ? route.line.map(p=>[p.lng,p.lat]) : []; return {type:"Feature",geometry:{type:"LineString",coordinates:coords}}; }
 function drawRoute(){ if(map&&map.getSource("route")) map.getSource("route").setData(routeGeo()); }
 function rebuildStopMarkers(){ if(!map) return; stopMarkers.forEach(m=>m.remove()); stopMarkers=[]; STOPS.forEach((s,i)=>{ const m=new maplibregl.Marker({element:mkEl(i)}).setLngLat([s.lng,s.lat]).addTo(map); stopMarkers.push(m); }); }
@@ -210,11 +212,11 @@ function camUpdate(force){
   if(!map||!pos||!follow) return;
   const now=Date.now(); if(!force && now-lastCam<450) return; lastCam=now;
   const H=map.getContainer().clientHeight;
-  map.easeTo({center:[pos.lng,pos.lat], bearing: headUp&&camHead!=null?camHead:0, pitch: headUp?58:0, zoom: Math.max(map.getZoom(), headUp?17.6:17), padding:{top: Math.round(H*(headUp?0.28:0.12)), bottom: Math.round(H*0.12), left:0, right:0}, duration: force?800:450, easing:t=>t});
+  map.easeTo({center:[pos.lng,pos.lat], bearing: headUp&&camHead!=null?camHead:0, pitch: 0, zoom: Math.max(map.getZoom(), headUp?17.6:17), padding:{top: Math.round(H*(headUp?0.28:0.12)), bottom: Math.round(H*0.12), left:0, right:0}, duration: force?800:450, easing:t=>t});
 }
 function mapSetView(p,z){ if(map) map.jumpTo({center:[p.lng,p.lat],zoom:z||17}); }
 function fitRoute(){ if(!map||!STOPS[idx]) return; const pts=[[STOPS[idx].lng,STOPS[idx].lat]]; if(pos) pts.push([pos.lng,pos.lat]); if(route&&route.line) route.line.forEach(p=>pts.push([p.lng,p.lat])); const b=pts.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(pts[0],pts[0])); map.fitBounds(b,{padding:70,bearing:0,pitch:0,maxZoom:18,duration:700}); }
-$("#bLayer").onclick=()=>{ if(!map) return; curLayer=curLayer==="det"?"sat":"det"; map.setStyle(curLayer==="det"?STYLE_DET:STYLE_SAT); $("#bLayer").textContent=curLayer==="det"?"🛰️":"🗺️"; toast(curLayer==="det"?"Mapa 3D":"Vista satélite"); };
+$("#bLayer").onclick=()=>{ if(!map) return; curLayer=curLayer==="det"?"sat":"det"; map.setStyle(curLayer==="det"?STYLE_DET:STYLE_SAT); $("#bLayer").textContent=curLayer==="det"?"🛰️":"🗺️"; toast(curLayer==="det"?"Mapa":"Vista satélite"); };
 $("#bFollow").onclick=()=>{ follow=true; $("#bFollow").classList.add("on"); camUpdate(true); };
 $("#bFit").onclick=()=>{ follow=false; $("#bFollow").classList.remove("on"); fitRoute(); };
 $("#bHead").onclick=()=>{ if(!compassOn) startCompass(); headUp=!headUp; $("#bHead").textContent=headUp?"🧭":"N"; $("#bHead").classList.toggle("on",headUp); follow=true; $("#bFollow").classList.add("on"); toast(headUp?"El mapa gira según hacia dónde miras":"Norte arriba"); camUpdate(true); };
