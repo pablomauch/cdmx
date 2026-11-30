@@ -88,8 +88,8 @@ body{overflow-x:clip}
 @media(max-width:360px){#clock{display:none}}
 
 .pfullbtn{position:absolute;left:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:12px;background:rgba(11,16,26,.85);border:1px solid var(--line);font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
-.pmapwrap.full{position:fixed;inset:0;z-index:2500;border-radius:0;margin:0;border:0}
-.pmapwrap.full #pmap{height:100svh}
+.pmapwrap.full{position:fixed;inset:0;z-index:2500;border-radius:0;margin:0;border:0;height:100%;background:#0f1522;overscroll-behavior:contain}
+.pmapwrap.full #pmap{height:100%;min-height:0}
 .pmapwrap.full .pfullbtn{top:calc(var(--st) + 10px)}
 .pmapwrap.full .pmlegend{bottom:calc(var(--sb) + 84px)}
 body.pfull .player{z-index:2600}
@@ -144,3 +144,6 @@ body.hasplayer #app{padding-bottom:calc(var(--sb) + 92px)}
 
 .gofab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;background:linear-gradient(180deg,#f0c766,#d9a43a);color:#1a1405;font-weight:700;font-size:17px;border:0;border-radius:999px;padding:15px 26px;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap}
 body.hasplayer .gofab{bottom:calc(96px + env(safe-area-inset-bottom))}
+
+body.pfull{overflow:hidden}
+body.pfull .gofab{display:none}

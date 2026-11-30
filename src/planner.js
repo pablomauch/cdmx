@@ -73,17 +73,30 @@ function bestPath(start,pts,t0,dow,night){
  return best;
 }
 /* devuelve [{p,night,eta,legM,legD,st}] */
-function buildDay(dayK,start,startMin,skipVisited){
+function buildDay(dayK,start,startMin,skipVisited,fixed){
  const d=DAYS.find(x=>x.k===dayK);
  let items=plan[dayK].map(x=>({p:P(x.id),night:x.night})).filter(x=>x.p && !(skipVisited&&visited[x.p.id]));
- const dayPts=bestPath(start,items.filter(x=>!x.night).map(x=>x.p),startMin,d.dow,false);
+ const byId=id=>items.find(x=>x.p.id===id);
+ const dayPts=fixed?fixed.map(byId).filter(x=>x&&!x.night).map(x=>x.p):bestPath(start,items.filter(x=>!x.night).map(x=>x.p),startMin,d.dow,false);
  const sim=simulate(dayPts,start,startMin,d.dow,false);
- const nightPts=bestPath(sim.last,items.filter(x=>x.night).map(x=>x.p),sim.t,d.dow,true);
+ const nightPts=fixed?fixed.map(byId).filter(x=>x&&x.night).map(x=>x.p):bestPath(sim.last,items.filter(x=>x.night).map(x=>x.p),sim.t,d.dow,true);
  const out=[]; let t=startMin, prev=start;
  const push=(p,night)=>{ const dd=walkD(prev,p), lm=legMin(dd); t+=lm; if(night && t<NIGHT_FROM) t=NIGHT_FROM; if(night&&isMealOnly(p)&&t<DINNER) t=DINNER; const w=win(p,d.dow); let st; if(w&&!w.all&&t<w.o&&w.o-t<=300){ st={k:"warn",t:`Esperas hasta que abra, ${fmt(w.o)}`}; t=w.o; } const eta=t; st=st||statusAt(p,d.dow,eta); out.push({p,night,eta,legD:dd,legM:lm,st}); t+=p.visit; prev=p; };
  dayPts.forEach(p=>push(p,false)); nightPts.forEach(p=>push(p,true));
  return out;
 }
+/* ORDEN FIJO: se calcula una sola vez desde el hotel y se guarda. No cambia por dónde estén ni por la hora.
+   Si agregas un lugar, se intercala donde menos camino suma; si lo sacas, se quita sin tocar el resto. */
+function orderIds(dayK){
+ const ids=plan[dayK].map(x=>x.id); let o=store.get("cdmx_order_"+dayK);
+ if(!Array.isArray(o)||!o.length){ const d=DAYS.find(x=>x.k===dayK); o=buildDay(dayK,{lat:HOTEL.lat,lng:HOTEL.lng},toMin(d.start),false).map(x=>x.p.id); store.set("cdmx_order_"+dayK,o); return o; }
+ o=o.filter(id=>ids.includes(id));
+ ids.filter(id=>!o.includes(id)).forEach(id=>{ const p=P(id); let bi=o.length, bc=Infinity;
+  for(let k=0;k<=o.length;k++){ const a=k?P(o[k-1]):HOTEL, b=k<o.length?P(o[k]):null; const c=walkD(a,p)+(b?walkD(p,b)-walkD(a,b):0); if(c<bc){ bc=c; bi=k; } }
+  o.splice(bi,0,id); });
+ store.set("cdmx_order_"+dayK,o); return o;
+}
+function resetOrder(dayK){ store.set("cdmx_order_"+dayK,null); }
 function dayStart(dayK){ const d=DAYS.find(x=>x.k===dayK); const now=new Date(); const iso=d.date; const todayIso=now.toISOString().slice(0,10); let m=toMin(d.start); if(iso===todayIso){ m=Math.max(m,now.getHours()*60+now.getMinutes()); } return m; }
 
 /* ---------- UI: fichas ---------- */
@@ -126,7 +139,7 @@ let lastBuilt=[];
 function planStart(){ return pos && dist(pos,HOTEL)<15000 ? {lat:pos.lat,lng:pos.lng,here:true} : {lat:HOTEL.lat,lng:HOTEL.lng}; }
 function renderItinerary(){
  const d=DAYS.find(x=>x.k===curDay), st=planStart();
- const built=buildDay(curDay,st,dayStart(curDay),false); lastBuilt=built;
+ const built=buildDay(curDay,st,dayStart(curDay),false,orderIds(curDay)); lastBuilt=built;
  const box=$("#itin");
  if(!built.length){ box.innerHTML=`<div class="empty"><b>${d.long}: todavía sin lugares</b><span>Toca + en las fichas de abajo, o usa la sugerencia.</span><button class="btn gold" id="bSuggest">✨ Sugerirme el plan del ${d.label}</button></div>`; $("#bSuggest").onclick=()=>suggest(curDay); $("#planSum").textContent=""; $("#bStart").classList.add("hidden"); return; }
  let html=`<div class="istart"><span class="dot0">${st.here?"📍":"✈️"}</span><span>${st.here?"Desde donde estás":"Desde el aeropuerto (T1)"} · ${fmt(dayStart(curDay))}</span></div>`;
@@ -148,7 +161,7 @@ function renderItinerary(){
  html+=`<div class="ileg">✈️ Uber al aeropuerto, Terminal 1 · ${(walkD(end.p,HOTEL)/1000).toFixed(1)} km · ~${Math.round(legMin(walkD(end.p,HOTEL)))+10} min</div>`;
  box.innerHTML=html;
  const warns=built.filter(x=>x.st.k==="bad").length;
- $("#planSum").innerHTML=`<b>${built.length} lugares</b> · ${(km/1000).toFixed(1)} km · terminas ~${fmt(tEnd)}${warns?` · <em class="bad">${warns} con horario en conflicto</em>`:""}<br><span>Ordenado por cercanía${st.here?" desde tu ubicación":" desde el aeropuerto"}.</span>${d.endBy?`<br><span class="${tEnd>toMin(d.endBy)?"bad":""}">✈️ ${d.endNote}${tEnd>toMin(d.endBy)?" · <b>con este plan no llegas: saca algo</b>":" · <b>✓ llegas bien</b>"}</span>`:""}`;
+ $("#planSum").innerHTML=`<b>${built.length} lugares</b> · ${(km/1000).toFixed(1)} km · terminas ~${fmt(tEnd)}${warns?` · <em class="bad">${warns} con horario en conflicto</em>`:""}<br><span>Orden fijo: no cambia aunque te muevas.</span>${d.endBy?`<br><span class="${tEnd>toMin(d.endBy)?"bad":""}">✈️ ${d.endNote}${tEnd>toMin(d.endBy)?" · <b>con este plan no llegas: saca algo</b>":" · <b>✓ llegas bien</b>"}</span>`:""}`;
  $("#bStart").classList.remove("hidden");
  const allDone=built.every(x=>visited[x.p.id]);
  $("#bStart").textContent = allDone?"✓ Día completo · repetir":(built.some(x=>visited[x.p.id])?"Seguir el recorrido →":"Empezar el recorrido →");
@@ -159,14 +172,14 @@ function renderItinerary(){
 function suggest(k){
  const s=SUGGEST[k]; const taken=new Set(DAYS.filter(d=>d.k!==k).flatMap(d=>plan[d.k].map(x=>x.id)));
  plan[k]=[...s.day.filter(i=>!taken.has(i)).map(id=>({id,night:false})),...s.night.filter(i=>!taken.has(i)).map(id=>({id,night:true}))];
- savePlan(); renderPlanner(); toast("✨ Plan sugerido. Agrega o quita lo que quieras.");
+ resetOrder(k); savePlan(); renderPlanner(); toast("✨ Plan sugerido. Agrega o quita lo que quieras.");
 }
 let fullArm=false;
 function suggestAll(){
  const any=DAYS.some(d=>plan[d.k].length);
  if(any&&!fullArm){ fullArm=true; toast("Tócalo otra vez para reemplazar tu plan actual por el sugerido"); setTimeout(()=>fullArm=false,5000); return; }
  fullArm=false;
- DAYS.forEach(d=>{ const s=SUGGEST[d.k]; plan[d.k]=[...s.day.map(id=>({id,night:false})),...s.night.map(id=>({id,night:true}))]; });
+ DAYS.forEach(d=>{ const s=SUGGEST[d.k]; plan[d.k]=[...s.day.map(id=>({id,night:false})),...s.night.map(id=>({id,night:true}))]; resetOrder(d.k); });
  savePlan(); renderPlanner(); toast("✨ Plan sugerido: los "+MUST.length+" lugares del plan base y dónde almorzar. Entra en el tiempo de tu escala.");
 }
 function renderCoverage(){
@@ -193,7 +206,7 @@ function initPlanMap(){
   pmap.addLayer({id:"proute",type:"line",source:"proute",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e6a92e","line-width":4.5}});
   pmap.addLayer({id:"proute-n",type:"line",source:"proute-n",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#6f7dff","line-width":4,"line-dasharray":[1.2,1.4]}});
   drawPlanMap(true); });
- PLACES.forEach(p=>{ const el=document.createElement("div"); el.className="pm"; el.onclick=e=>{e.stopPropagation(); openPlace(p.id);}; pMarkers[p.id]=new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(pmap); });
+ PLACES.forEach(p=>{ const el=document.createElement("div"); el.className="pm"; el.onclick=e=>{e.stopPropagation(); mapPop(p.id);}; pMarkers[p.id]=new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(pmap); });
  const he=document.createElement("div"); he.className="pm hotel"; he.textContent="✈️"; hotelMk=new maplibregl.Marker({element:he}).setLngLat([HOTEL.lng,HOTEL.lat]).addTo(pmap);
 }
 async function drawPlanMap(fit){
@@ -215,7 +228,13 @@ async function drawPlanMap(fit){
  const osrm=async(pts,src)=>{ if(!src||pts.length<2||pts.length>25) return; try{ const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${pts.map(p=>p.lng+","+p.lat).join(";")}?overview=full&geometries=geojson`); const j=await r.json(); if(my===routeSeq&&j.routes&&j.routes[0]) src.setData({type:"Feature",geometry:j.routes[0].geometry}); }catch(e){} };
  osrm(dayP,sD); osrm(nightP,sN);
 }
-function setPlanFull(on){ $("#pmapwrap").classList.toggle("full",on); document.body.classList.toggle("pfull",on); $("#bPFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(pmap){ pmap.resize(); drawPlanMap(true); } },80); }
+let pmapHome=null;
+function setPlanFull(on){
+ /* el mapa ampliado se cuelga directo del body: así ningún contenedor con animación o transform lo descoloca al hacer scroll */
+ const w=$("#pmapwrap");
+ if(on && w.parentNode!==document.body){ pmapHome=document.createComment("pmap"); w.parentNode.insertBefore(pmapHome,w); document.body.appendChild(w); }
+ if(!on && pmapHome){ pmapHome.parentNode.insertBefore(w,pmapHome); pmapHome.remove(); pmapHome=null; }
+ w.classList.toggle("full",on); document.body.classList.toggle("pfull",on); $("#bPFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(pmap){ pmap.resize(); drawPlanMap(true); } },80); }
 $("#bPFull").onclick=()=>setPlanFull(!$("#pmapwrap").classList.contains("full"));
 
 /* ---------- ficha de detalle ---------- */
@@ -266,12 +285,12 @@ function startDay(){
  unlockAudio(); startCompass(); keepAwake();
  if(!plan[curDay].length){ toast("Primero agrega lugares a tu recorrido"); return; }
  const go=()=>{
-  const st=planStart(); let built=buildDay(curDay,st,dayStart(curDay),true);
-  if(!built.length){ built=buildDay(curDay,st,dayStart(curDay),false); plan[curDay].forEach(x=>visited[x.id]=false); }
-  STOPS=built.map(x=>x.p); idx=0; activeDay=curDay; store.set("cdmx_active",{day:curDay,ids:STOPS.map(s=>s.id)});
+  STOPS=orderIds(curDay).map(P).filter(Boolean); idx=STOPS.findIndex(s=>!visited[s.id]);
+  if(idx<0){ STOPS.forEach(s=>visited[s.id]=false); idx=0; }
+  activeDay=curDay; store.set("cdmx_active",{day:curDay,ids:STOPS.map(s=>s.id),idx});
   rebuildStopMarkers(); view="guide"; mode="walk";
   const intro=!told["intro"]; markTold("intro"); beginLeg(intro);
-  toast(st.here?`📍 Arrancamos por ${STOPS[0].name}, lo más cercano`:`Arrancamos por ${STOPS[0].name}`);
+  toast(`Arrancamos por ${STOPS[idx].name} (parada ${idx+1} de ${STOPS.length})`);
  };
  if(pos){ go(); return; }
  toast("Buscando tu ubicación…"); let done=false;
@@ -301,9 +320,9 @@ function goToPlace(id){
  const from=pos?{lat:pos.lat,lng:pos.lng}:null;
  let i=STOPS.findIndex(s=>s.id===id);
  if(!STOPS.length){
-  /* sin recorrido en marcha: arranca por este lugar y sigue con lo que falta del día, ordenado desde ahí */
-  const rest=buildDay(curDay,p,dayStart(curDay)+p.visit,true).map(x=>x.p).filter(q=>q.id!==id);
-  STOPS=[p,...rest]; activeDay=curDay; i=0;
+  /* sin recorrido en marcha: toma el plan en su orden fijo y va directo a este lugar */
+  STOPS=orderIds(curDay).map(P).filter(Boolean); activeDay=curDay; i=STOPS.findIndex(s=>s.id===id);
+  if(i<0){ const f=STOPS.findIndex(s=>!visited[s.id]); i=f<0?STOPS.length:f; STOPS.splice(i,0,p); }
  } else if(i<0){
   /* no estaba en el recorrido: lo intercala como próximo destino, sin perder el resto */
   STOPS.splice(idx,0,p); i=idx;

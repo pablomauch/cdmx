@@ -18,8 +18,13 @@ function enterApp(){
 }
 function restoreActive(){
   const a=store.get("cdmx_active"); if(!a||!a.ids||!a.ids.length) return false;
-  STOPS=a.ids.map(P).filter(Boolean); if(!STOPS.length) return false;
-  activeDay=a.day||curDay; idx=Math.min(a.idx||0,STOPS.length-1); if(visited[STOPS[idx].id]){ const n=STOPS.findIndex(s=>!visited[s.id]); if(n>=0) idx=n; }
+  activeDay=a.day||curDay; const target=a.ids[Math.min(a.idx||0,a.ids.length-1)];
+  /* se retoma con el orden fijo del plan; si ibas a un lugar fuera del plan, se intercala en su lugar */
+  STOPS=(plan[activeDay]&&plan[activeDay].length?orderIds(activeDay):a.ids).map(P).filter(Boolean);
+  if(target&&!STOPS.some(s=>s.id===target)&&P(target)){ const f=STOPS.findIndex(s=>!visited[s.id]); STOPS.splice(f<0?STOPS.length:f,0,P(target)); }
+  if(!STOPS.length) return false;
+  idx=Math.max(0,STOPS.findIndex(s=>s.id===target));
+  if(visited[STOPS[idx].id]&&(store.get("cdmx_live")||{}).mode!=="stop"){ const n=nextUnvisited(); if(n>=0) idx=n; }
   return true;
 }
 $("#go").onclick=()=>{ enterApp(); goPlanner(); };
@@ -62,3 +67,43 @@ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.datas
     try{ Object.keys(localStorage).filter(k=>k.startsWith("cdmx_")&&k!=="cdmx_prefs").forEach(k=>localStorage.removeItem(k)); }catch(e){}
     toast("✓ Listo: la app quedó como nueva"); setTimeout(()=>location.replace(location.pathname+"?v="+Date.now()),900);
   }; }
+
+/* si iOS recargó la app mientras caminabas (cambiaste de app, bloqueaste el teléfono), vuelve directo
+   al recorrido, al mismo destino y sin volver a narrar desde el principio */
+(function autoResume(){ try{
+  const live=store.get("cdmx_live"), a=store.get("cdmx_active");
+  if(!live||!a||!a.ids||!a.ids.length||Date.now()-live.t>8*3600*1000||live.view==="plan") return;
+  if(!a.ids.some(id=>!visited[id])) return;
+  const sp=$("#splash"); if(sp) sp.remove();
+  enterApp(); if(!restoreActive()){ goPlanner(); return; }
+  startCompass(); keepAwake(); if(!map) initMap(); else rebuildStopMarkers();
+  if(live.mode==="stop" && STOPS[idx] && visited[STOPS[idx].id]){ mode="stop"; view="guide"; render(); }
+  else { mode="walk"; view="guide"; startLeg(); render(); }
+  setTimeout(()=>{ if(map) map.resize(); },120);
+  toast("↩︎ Seguimos donde estabas: "+STOPS[idx].name);
+}catch(e){} })();
+/* guarda el estado al salir de la app y cada tanto, para poder retomarlo */
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&STOPS.length&&view!=="plan") save(); });
+addEventListener("pagehide",()=>{ if(STOPS.length&&view!=="plan") save(); });
+setInterval(()=>{ if(STOPS.length&&view!=="plan") save(); },15000);
+
+/* ======================= FICHA RÁPIDA AL TOCAR UN PUNTO DEL MAPA ======================= */
+function mapPop(id){
+  const p=P(id); if(!p) return;
+  let el=$("#mpop"); if(!el){ el=document.createElement("div"); el.id="mpop"; document.body.appendChild(el); }
+  const i=STOPS.findIndex(s=>s.id===id), cur=STOPS.length&&i===idx&&view!=="plan";
+  const d=pos?walkD(pos,p):null;
+  const dTx=d==null?"":(d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km")+" a pie · ~"+Math.max(1,Math.round(legMin(d)))+" min";
+  const n=new Date(); const w=win(p,n.getDay()); const stt=w&&w.all?{k:"ok",t:"Siempre abierto"}:statusAt(p,n.getDay(),n.getHours()*60+n.getMinutes());
+  el.innerHTML=`<button class="mp-x" aria-label="Cerrar">✕</button>
+   <div class="mp-top"><div class="mp-th" style="${thumbStyle(id)}">${thumbInner(id)}</div>
+   <div class="mp-tx"><b>${p.name}</b><span>${p.short||""}</span>
+   <em>${i>=0?"Parada "+(i+1)+(visited[id]?" · ✓ visitada":"")+" · ":""}<i class="${stt.k}">${stt.t}</i>${dTx?" · "+dTx:""}</em></div></div>
+   <div class="mp-b">${cur?`<button class="btn" disabled>📍 Es tu destino actual</button>`:`<button class="btn gold" id="mpGo">🧭 Ir ahí</button>`}<button class="btn" id="mpInfo">📖 Ver ficha</button></div>`;
+  el.classList.add("on");
+  el.querySelector(".mp-x").onclick=closeMapPop;
+  const g=$("#mpGo"); if(g) g.onclick=()=>{ closeMapPop(); if(document.body.classList.contains("pfull")) setPlanFull(false); goToPlace(id); };
+  $("#mpInfo").onclick=()=>{ closeMapPop(); if(document.body.classList.contains("pfull")) setPlanFull(false); if(mapFull) setFull(false); openPlace(id); };
+}
+function closeMapPop(){ const el=$("#mpop"); if(el) el.classList.remove("on"); }
+setTimeout(()=>{ try{ if(pmap) pmap.on("click",closeMapPop); if(map) map.on("click",closeMapPop); }catch(e){} },3000);

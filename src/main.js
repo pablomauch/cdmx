@@ -168,7 +168,7 @@ function updateMotion(p){
 const STYLE_DET="https://tiles.openfreemap.org/styles/liberty";
 const STYLE_SAT={version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",sources:{sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Esri · Maxar"}},layers:[{id:"sat",type:"raster",source:"sat"}]};
 let map=null, curLayer="det", meMarker=null, meEl=null, stopMarkers=[], poiMarkers={}, follow=true, headUp=true, mapFull=false, lastCam=0;
-function mkEl(i){ const s=STOPS[i]; const d=document.createElement("div"); d.className="mk "+(i===idx?"c":(visited[s.id]?"d":"")); d.textContent = visited[s.id]&&i!==idx?"✓":(i+1); d.onclick=(e)=>{ e.stopPropagation(); if(i!==idx){ idx=i; mode="walk"; startLeg(); render(); toast("Próxima: "+s.name); } }; return d; }
+function mkEl(i){ const s=STOPS[i]; const d=document.createElement("div"); d.className="mk "+(i===idx?"c":(visited[s.id]?"d":"")); d.textContent = visited[s.id]&&i!==idx?"✓":(i+1); d.onclick=(e)=>{ e.stopPropagation(); mapPop(s.id); }; return d; }
 function poiEl(p){ const d=document.createElement("div"); d.className="poi "+(told["poi_"+p.id]?"d":""); d.textContent="★"; return d; }
 function initMap(){
   if(map) return;
@@ -220,7 +220,11 @@ $("#bLayer").onclick=()=>{ if(!map) return; curLayer=curLayer==="det"?"sat":"det
 $("#bFollow").onclick=()=>{ follow=true; $("#bFollow").classList.add("on"); camUpdate(true); };
 $("#bFit").onclick=()=>{ follow=false; $("#bFollow").classList.remove("on"); fitRoute(); };
 $("#bHead").onclick=()=>{ if(!compassOn) startCompass(); headUp=!headUp; $("#bHead").textContent=headUp?"🧭":"N"; $("#bHead").classList.toggle("on",headUp); follow=true; $("#bFollow").classList.add("on"); toast(headUp?"El mapa gira según hacia dónde miras":"Norte arriba"); camUpdate(true); };
-function setFull(on){ mapFull=on; document.body.classList.toggle("mapfull",on); $("#bFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(map){ map.resize(); camUpdate(true); } },80); }
+let mapHome=null;
+function setFull(on){ mapFull=on; const w=$("#walk .mapwrap")||$("body>.mapwrap");
+ if(on && w && w.parentNode!==document.body){ mapHome=document.createComment("map"); w.parentNode.insertBefore(mapHome,w); document.body.appendChild(w); }
+ if(!on && w && mapHome){ mapHome.parentNode.insertBefore(w,mapHome); mapHome.remove(); mapHome=null; }
+ document.body.classList.toggle("mapfull",on); $("#bFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(map){ map.resize(); camUpdate(true); } },80); }
 $("#bFull").onclick=()=>setFull(!mapFull);
 
 /* ======================= RUTA A PIE (OSRM) ======================= */
@@ -285,16 +289,17 @@ function checkSteps(){
     const st=route.steps[i], d=dist(pos,st.loc);
     if(d<26){
       for(let j=i0;j<=i;j++) route.steps[j].done=true;
-      if(isTurn(st) && autoVoice && !stationary){ const t=`Acá, ${lc(stepText(st).tx)}.`; if(route.steps[i].pre) sayBetween(t); else sayUrgent(t); walkedSinceInstr=0; }
+      if(isTurn(st) && autoVoice && turnVoice() && !stationary){ const t=`Acá, ${lc(stepText(st).tx)}.`; if(route.steps[i].pre) sayBetween(t); else sayUrgent(t); walkedSinceInstr=0; }
       updateNav(); return;
     }
   }
   const st=route.steps[i0], d=dist(pos,st.loc);
-  if(isTurn(st) && !st.pre && d<100 && d>30 && autoVoice && !stationary){ st.pre=true; sayBetween(`En unos ${Math.round(d/10)*10} metros, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
+  if(isTurn(st) && !st.pre && d<100 && d>30 && autoVoice && turnVoice() && !stationary){ st.pre=true; sayBetween(`En unos ${Math.round(d/10)*10} metros, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
 }
 const OKS=["Vas bien, sigue por esta calle.","Perfecto, sigue así.","Bien encaminado. Sigue derecho.","Todo en orden, sigue por aquí."];
 function reassure(){
   if(!route||route.straight||!pos||stationary||speaking||paused||!autoVoice) return;
+  if(!turnVoice()) return;
   if(walkedSinceInstr<320) return;
   if(distToLine(pos,route.line)>25) return;
   const nx=route.steps.find(x=>!x.done); let extra="";
@@ -307,7 +312,7 @@ function checkPois(){
   if(!pos||pos.acc>50||stationary||!autoVoice) return;
   for(const p of POIS){
     if(told["poi_"+p.id]) continue;
-    const d=dist(pos,p); if(d>p.r) continue;
+    const d=dist(pos,p); if(d>Math.min(p.r,30)) continue;
     markTold("poi_"+p.id); poiDone(p.id);
     const rd=d<12?"aquí mismo":relDir(bearing(pos,p));
     sayBetween(`Mira, ${rd}: ${p.t}`); feedAdd("★",`<b>${p.n}</b>`); updStoryCount(); walkedSinceSpeech=0; return;
@@ -452,10 +457,12 @@ function minsUntil(t){const [h,m]=t.split(":").map(Number);const c=new Date();c.
 function hoursBadge(s){ const n=new Date(); const w=win(s,n.getDay()); if(w&&w.all) return `<span class="pill">Siempre abierto</span>`; const st=statusAt(s,n.getDay(),n.getHours()*60+n.getMinutes()); return `<span class="pill ${st.k==="ok"?"ok":st.k==="warn"?"warn":"bad"}">${st.k==="bad"?"⛔ ":st.k==="warn"?"⚠️ ":""}${st.t||"Abierto"}</span>`; }
 const mapsUrl=s=>{ const from=pos||HOTEL; const far=dist(from,s)*1.25>2200; return `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=${far?"transit":"walking"}`; };
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),3000);}
-function save(){store.set("cdmx_state",{idx,mode,visited,day:today}); if(STOPS.length) store.set("cdmx_active",{day:activeDay,ids:STOPS.map(s=>s.id),idx});}
+function save(){store.set("cdmx_state",{idx,mode,visited,day:today}); if(STOPS.length){ store.set("cdmx_active",{day:activeDay,ids:STOPS.map(s=>s.id),idx}); store.set("cdmx_live",{t:Date.now(),view,mode,idx,id:STOPS[idx]&&STOPS[idx].id}); } }
 function setBg(el,id){ el.setAttribute("style",thumbStyle(id)); el.innerHTML=thumbInner(id); }
 
 function render(){
+  if(view!=="plan" && typeof setPlanFull==="function" && document.body.classList.contains("pfull")) setPlanFull(false);
+  if((view!=="guide"||mode!=="walk") && mapFull) setFull(false);
   $("#plan").classList.toggle("hidden",view!=="plan");
   $("#prog").classList.toggle("hidden",view==="plan"||!STOPS.length);
   $("#bPlanTop").classList.toggle("on",view==="plan"); $("#bList").classList.toggle("hidden",!STOPS.length||view==="plan"); $("#bList").classList.toggle("on",view==="list");
@@ -471,7 +478,7 @@ function render(){
     $("#wName").textContent=s.name;
     $("#wBadges").innerHTML=hoursBadge(s)+`<span class="pill">~${s.visit} min de visita</span>`;
     $("#wDir").innerHTML=legDirText(s);
-    $("#bMaps").href=mapsUrl(s);
+    $("#bMaps").href=mapsUrl(s); $("#bAMaps").href=`https://maps.apple.com/?daddr=${s.lat},${s.lng}&dirflg=${dist(pos||HOTEL,s)*1.25>2200?"r":"w"}`;
     if(map){ setTimeout(()=>map.resize(),60); }
   } else {
     { const b=$("#sBg"); b.setAttribute("style",thumbStyle(s.id)); b.innerHTML=thumbInner(s.id); }
@@ -489,14 +496,16 @@ function render(){
 function renderList(){
   if(!STOPS.length){ $("#list").innerHTML=""; return; }
   const n=new Date();
-  $("#list").innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn" id="bReorder">🔁 Reordenar desde acá</button><button class="btn" id="bToPlan">🗺️ Editar el plan</button></div>`+STOPS.map((s,i)=>`<button class="it ${visited[s.id]?"done":""} ${i===idx?"cur":""}" data-i="${i}" style="width:100%;text-align:left">
+  $("#list").innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn full" id="bToPlan">🗺️ Editar el plan</button></div>`+STOPS.map((s,i)=>`<button class="it ${visited[s.id]?"done":""} ${i===idx?"cur":""}" data-i="${i}" style="width:100%;text-align:left">
     <div class="th" style="${thumbStyle(s.id)}">${thumbInner(s.id)}<span class="n">${visited[s.id]?"✓":i+1}</span></div>
     <div class="nm"><b>${s.name}</b><span>${hoursText(s,n.getDay())} · ~${s.visit} min</span></div><span class="li-mark ${visited[s.id]?"on":""}" data-m="${i}" role="button" style="display:flex;align-items:center;justify-content:center">${visited[s.id]?"✓":"○"}</span></button>`).join("")+`<p class="note">Toca un lugar para ir hacia él ahora, desde donde estás, aunque no sea el que sigue. Toca ○ / ✓ para marcar lo que ya visitaste.</p>`;
-  $("#bReorder").onclick=()=>{ view="guide"; reorderFromHere(); window.scrollTo({top:0}); };
   $("#bToPlan").onclick=goPlanner;
   document.querySelectorAll("#list .li-mark").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); const s=STOPS[+el.dataset.m]; visited[s.id]=!visited[s.id]; save(); renderList(); refreshMarkers(); $("#prog").innerHTML=STOPS.map((x,i)=>`<i class="${visited[x.id]?"d":""} ${i===idx?"c":""}"></i>`).join(""); });
   document.querySelectorAll("#list .it").forEach(el=>el.onclick=()=>goToPlace(STOPS[+el.dataset.i].id));
 }
+/* llegada: hay que estar de verdad en el lugar */
+function arriveR(s){ return Math.max(15, Math.min(s.r*0.45, 40)) + Math.min(10,(pos&&pos.acc||0)/4); }
+const turnVoice=()=>prefs.turns===true;
 function tick(){
   $("#clock").textContent=hhmm(new Date());
   if(!pos||!STOPS.length||view==="plan") return;
@@ -504,9 +513,8 @@ function tick(){
   if(mode!=="walk") return;
   const s=STOPS[idx], d=dist(pos,s);
   // llegada (una sola vez por parada)
-  if(d < s.r + Math.min(25,(pos.acc||0)/2) && !visited[s.id]){ arrive(true); return; }
-  if(pos.acc<45 && !stationary){ const o=STOPS.findIndex((x,i)=>i!==idx && !visited[x.id] && dist(pos,x)<x.r); if(o>=0){ idx=o; startLeg(); toast("¡Pasaron por "+STOPS[o].name+"!"); arrive(true); return; } }
-  if(d<90 && !announcedNear && !told["near_"+s.id] && autoVoice && !stationary){ announcedNear=true; markTold("near_"+s.id); sayBetween(`Ya casi llegan a ${s.name}. Unos ${Math.round(d/10)*10} metros.`); }
+  if(d < arriveR(s) && !visited[s.id]){ arrive(true); return; }
+  if(d<90 && turnVoice() && !announcedNear && !told["near_"+s.id] && autoVoice && !stationary){ announcedNear=true; markTold("near_"+s.id); sayBetween(`Ya casi llegan a ${s.name}. Unos ${Math.round(d/10)*10} metros.`); }
   checkSteps(); checkPois(); maybeReroute(); lookupStreet(); autoStories(); reassure();
 }
 setInterval(()=>{ $("#clock").textContent=hhmm(new Date()); if(!$("#app").classList.contains("hidden")){ if(pos) updateMotion(pos); autoStories(); } },2500);
@@ -520,10 +528,8 @@ function arrive(auto){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function nextUnvisited(){
-  /* si siguieron el orden, el siguiente del plan; si saltaron lugares, el pendiente más cercano a donde están */
-  const pend=STOPS.map((s,j)=>j).filter(j=>j!==idx&&!visited[STOPS[j].id]); if(!pend.length) return -1;
-  const skipped=pend.some(j=>j<idx); if(!skipped) return pend[0];
-  const here=pos||STOPS[idx]; return pend.reduce((b,j)=>walkD(here,STOPS[j])<walkD(here,STOPS[b])?j:b,pend[0]); }
+  /* siempre el que sigue en el orden del plan; lo que se haya salteado queda para el final, sin reordenar nada */
+  const n=STOPS.length; for(let k=1;k<n;k++){ const j=(idx+k)%n; if(!visited[STOPS[j].id]) return j; } return -1; }
 function goNext(){
   const nx=nextUnvisited();
   if(nx<0){ say("Terminamos el recorrido. Gracias por caminar la Ciudad de México conmigo, Alex. Ahora pide un Uber o DiDi al aeropuerto, Terminal 1: desde aquí son unos "+Math.round(legMin(walkD(pos||STOPS[idx],HOTEL))+10)+" minutos. Buen vuelo a Santiago.","Fin del recorrido"); toast("🏁 ¡Recorrido completo! Ahora, Uber a la T1"); goPlanner(); return; }
@@ -544,10 +550,11 @@ $("#bPlanTop").onclick=()=>{ if(view==="plan"&&STOPS.length){ view="guide"; rend
 
 /* ajustes */
 var openSheet=function(on){ $("#sheet").classList.toggle("on",on); $("#sheetBg").classList.toggle("on",on); if(on){ loadVoices(); syncSet(); } }
-function syncSet(){ document.querySelectorAll("#rateSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.r===rate)); $("#autoSw").classList.toggle("on",autoVoice); }
+function syncSet(){ document.querySelectorAll("#rateSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.r===rate)); $("#autoSw").classList.toggle("on",autoVoice); $("#turnSw").classList.toggle("on",!!prefs.turns); }
 $("#bSet").onclick=()=>openSheet(true);
 $("#sheetBg").onclick=()=>openSheet(false);
 document.querySelectorAll("#rateSeg button").forEach(b=>b.onclick=()=>{ rate=+b.dataset.r; prefs.rate=rate; store.set("cdmx_prefs",prefs); syncSet(); });
+$("#turnSw").onclick=()=>{ prefs.turns=!prefs.turns; store.set("cdmx_prefs",prefs); $("#turnSw").classList.toggle("on",!!prefs.turns); toast(prefs.turns?"🔊 Voy a decir los giros en voz alta":"🔇 Los giros, solo en el mapa"); };
 $("#autoSw").onclick=()=>{ autoVoice=!autoVoice; prefs.auto=autoVoice; store.set("cdmx_prefs",prefs); syncSet(); };
 $("#bTest").onclick=()=>say(VOICE_TEST,"Prueba de voz");
 

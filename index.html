@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CDMX">
 <meta name="theme-color" content="#0b101a">
-<meta name="build" content="20261129003617">
+<meta name="build" content="20261130162017">
 <title>CDMX · Escala de Alex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -269,8 +269,9 @@ a{color:inherit}
 @keyframes halo{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
 .compass-ask{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:600;background:#4285f4;color:#fff;font-weight:800;padding:11px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
 .mk{cursor:pointer}
-body.mapfull .mapwrap{position:fixed;inset:0;z-index:2500;border-radius:0;margin:0;border:0}
-body.mapfull #map{height:100svh}
+body.mapfull>.mapwrap{position:fixed;inset:0;z-index:2500;border-radius:0;margin:0;border:0;height:100%;background:#0f1522}
+body.mapfull{overflow:hidden}
+body.mapfull #map{height:100%}
 body.mapfull .mapover{top:calc(var(--st) + 10px)}
 body.mapfull .navcard{bottom:calc(var(--sb) + 84px)}
 body.mapfull .player{z-index:2600}
@@ -293,6 +294,20 @@ body.mapfull .topbar{display:none}
 .tb-right{gap:5px}
 .tb-title{flex:none}
 @media (max-width:380px){ .tb-title{font-size:20px} }
+
+#mpop{position:fixed;left:12px;right:12px;bottom:calc(var(--sb) + 14px);z-index:2700;background:rgba(15,21,34,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(130%);transition:transform .25s ease;max-width:540px;margin:0 auto}
+#mpop.on{transform:none}
+body.hasplayer #mpop{bottom:calc(var(--sb) + 86px)}
+#mpop .mp-x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:14px}
+#mpop .mp-top{display:flex;gap:12px;align-items:center;padding-right:34px}
+#mpop .mp-th{flex:0 0 64px;height:64px;border-radius:14px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:28px}
+#mpop .mp-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+#mpop .mp-tx b{font-size:16px;line-height:1.2}
+#mpop .mp-tx span{font-size:13px;color:var(--mute);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#mpop .mp-tx em{font-style:normal;font-size:12px;color:var(--mute)}
+#mpop .mp-tx em i{font-style:normal}#mpop .mp-tx em i.ok{color:var(--ok)}#mpop .mp-tx em i.warn{color:var(--gold)}#mpop .mp-tx em i.bad{color:#ff7a6b}
+#mpop .mp-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#mpop .mp-b .btn{padding:12px 8px}
 /* ===== BUDAPEST: acentos ===== */
 :root{--gold:#e6b85c;--gold2:#f4d28c;--paprika:#d2462f;--night:#7c8cff}
 .title em{color:var(--gold2)}
@@ -383,8 +398,8 @@ body{overflow-x:clip}
 @media(max-width:360px){#clock{display:none}}
 
 .pfullbtn{position:absolute;left:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:12px;background:rgba(11,16,26,.85);border:1px solid var(--line);font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
-.pmapwrap.full{position:fixed;inset:0;z-index:2500;border-radius:0;margin:0;border:0}
-.pmapwrap.full #pmap{height:100svh}
+.pmapwrap.full{position:fixed;inset:0;z-index:2500;border-radius:0;margin:0;border:0;height:100%;background:#0f1522;overscroll-behavior:contain}
+.pmapwrap.full #pmap{height:100%;min-height:0}
 .pmapwrap.full .pfullbtn{top:calc(var(--st) + 10px)}
 .pmapwrap.full .pmlegend{bottom:calc(var(--sb) + 84px)}
 body.pfull .player{z-index:2600}
@@ -439,6 +454,9 @@ body.hasplayer #app{padding-bottom:calc(var(--sb) + 92px)}
 
 .gofab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;background:linear-gradient(180deg,#f0c766,#d9a43a);color:#1a1405;font-weight:700;font-size:17px;border:0;border-radius:999px;padding:15px 26px;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap}
 body.hasplayer .gofab{bottom:calc(96px + env(safe-area-inset-bottom))}
+
+body.pfull{overflow:hidden}
+body.pfull .gofab{display:none}
 /* ===== LANZADOR ===== */
 #splash{position:fixed;inset:0;z-index:5000;background:#05080f;overflow:hidden;transition:opacity .9s ease,visibility .9s;cursor:pointer}
 #splash.out{opacity:0;visibility:hidden}
@@ -607,7 +625,8 @@ html,body{overscroll-behavior-y:contain}
         <div class="dir" id="wDir"></div>
         <div class="btns">
           <a class="btn" id="bMaps" target="_blank" rel="noopener">🗺️ Google Maps</a>
-          <button class="btn" id="bLeg">🎧 Contame</button>
+          <a class="btn" id="bAMaps" target="_blank" rel="noopener">🍎 Mapas de Apple</a>
+          <button class="btn full" id="bLeg">🎧 Cuéntame</button>
           <button class="btn terra full" id="bAR2">📷 Ver con la cámara (realidad aumentada)</button>
           <button class="btn gold full" id="bArrive">📍 Llegué</button>
         </div>
@@ -735,6 +754,8 @@ html,body{overscroll-behavior-y:contain}
   <div class="row-t">Velocidad</div>
   <div class="seg" id="rateSeg"><button data-r="0.9">Lenta</button><button data-r="1">Normal</button><button data-r="1.1">Ágil</button></div>
   <div class="row-t">Narrar automáticamente <button class="switch on" id="autoSw" aria-label="Voz automática"></button></div>
+  <div class="row-t">Decir los giros en voz alta <button class="switch" id="turnSw" aria-label="Giros por voz"></button></div>
+  <div style="color:var(--mute);font-size:13px;margin:-4px 0 10px">Apagado: las indicaciones se ven en el mapa y la voz queda para las historias. Préndelo si vas a caminar con el teléfono en el bolsillo.</div>
   <p style="color:var(--mute);font-size:13px;margin:6px 0 0">Cuando llegas a una parada o empiezas un tramo, la historia arranca sola.</p>
   <div class="box" style="margin-top:16px"><b>¿Quieres una voz más natural?</b>
     <div style="color:var(--mute);font-size:14px;margin-top:6px">En iPhone: <b>Ajustes → Accesibilidad → Contenido leído → Voces → Español (México)</b>. Baja la versión <b>mejorada</b> de Paulina y déjala tildada. Después elige aquí <b>Voz de México</b>. Si recién la bajaste, cierra la app del todo y vuelve a abrirla.</div></div>
@@ -747,7 +768,7 @@ html,body{overscroll-behavior-y:contain}
 
 <div class="toast" id="toast"></div>
 <script>
-const BUILD="20261129003617";
+const BUILD="20261130162017";
 /* ======================= CATÁLOGO DE LUGARES =======================
    cats: imperdible | extra | comida
    hours: [Dom,Lun,Mar,Mié,Jue,Vie,Sáb]  ""=cerrado · "24h" · "HH:MM-HH:MM"
@@ -1808,7 +1829,7 @@ function updateMotion(p){
 const STYLE_DET="https://tiles.openfreemap.org/styles/liberty";
 const STYLE_SAT={version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",sources:{sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Esri · Maxar"}},layers:[{id:"sat",type:"raster",source:"sat"}]};
 let map=null, curLayer="det", meMarker=null, meEl=null, stopMarkers=[], poiMarkers={}, follow=true, headUp=true, mapFull=false, lastCam=0;
-function mkEl(i){ const s=STOPS[i]; const d=document.createElement("div"); d.className="mk "+(i===idx?"c":(visited[s.id]?"d":"")); d.textContent = visited[s.id]&&i!==idx?"✓":(i+1); d.onclick=(e)=>{ e.stopPropagation(); if(i!==idx){ idx=i; mode="walk"; startLeg(); render(); toast("Próxima: "+s.name); } }; return d; }
+function mkEl(i){ const s=STOPS[i]; const d=document.createElement("div"); d.className="mk "+(i===idx?"c":(visited[s.id]?"d":"")); d.textContent = visited[s.id]&&i!==idx?"✓":(i+1); d.onclick=(e)=>{ e.stopPropagation(); mapPop(s.id); }; return d; }
 function poiEl(p){ const d=document.createElement("div"); d.className="poi "+(told["poi_"+p.id]?"d":""); d.textContent="★"; return d; }
 function initMap(){
   if(map) return;
@@ -1860,7 +1881,11 @@ $("#bLayer").onclick=()=>{ if(!map) return; curLayer=curLayer==="det"?"sat":"det
 $("#bFollow").onclick=()=>{ follow=true; $("#bFollow").classList.add("on"); camUpdate(true); };
 $("#bFit").onclick=()=>{ follow=false; $("#bFollow").classList.remove("on"); fitRoute(); };
 $("#bHead").onclick=()=>{ if(!compassOn) startCompass(); headUp=!headUp; $("#bHead").textContent=headUp?"🧭":"N"; $("#bHead").classList.toggle("on",headUp); follow=true; $("#bFollow").classList.add("on"); toast(headUp?"El mapa gira según hacia dónde miras":"Norte arriba"); camUpdate(true); };
-function setFull(on){ mapFull=on; document.body.classList.toggle("mapfull",on); $("#bFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(map){ map.resize(); camUpdate(true); } },80); }
+let mapHome=null;
+function setFull(on){ mapFull=on; const w=$("#walk .mapwrap")||$("body>.mapwrap");
+ if(on && w && w.parentNode!==document.body){ mapHome=document.createComment("map"); w.parentNode.insertBefore(mapHome,w); document.body.appendChild(w); }
+ if(!on && w && mapHome){ mapHome.parentNode.insertBefore(w,mapHome); mapHome.remove(); mapHome=null; }
+ document.body.classList.toggle("mapfull",on); $("#bFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(map){ map.resize(); camUpdate(true); } },80); }
 $("#bFull").onclick=()=>setFull(!mapFull);
 
 /* ======================= RUTA A PIE (OSRM) ======================= */
@@ -1925,16 +1950,17 @@ function checkSteps(){
     const st=route.steps[i], d=dist(pos,st.loc);
     if(d<26){
       for(let j=i0;j<=i;j++) route.steps[j].done=true;
-      if(isTurn(st) && autoVoice && !stationary){ const t=`Acá, ${lc(stepText(st).tx)}.`; if(route.steps[i].pre) sayBetween(t); else sayUrgent(t); walkedSinceInstr=0; }
+      if(isTurn(st) && autoVoice && turnVoice() && !stationary){ const t=`Acá, ${lc(stepText(st).tx)}.`; if(route.steps[i].pre) sayBetween(t); else sayUrgent(t); walkedSinceInstr=0; }
       updateNav(); return;
     }
   }
   const st=route.steps[i0], d=dist(pos,st.loc);
-  if(isTurn(st) && !st.pre && d<100 && d>30 && autoVoice && !stationary){ st.pre=true; sayBetween(`En unos ${Math.round(d/10)*10} metros, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
+  if(isTurn(st) && !st.pre && d<100 && d>30 && autoVoice && turnVoice() && !stationary){ st.pre=true; sayBetween(`En unos ${Math.round(d/10)*10} metros, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
 }
 const OKS=["Vas bien, sigue por esta calle.","Perfecto, sigue así.","Bien encaminado. Sigue derecho.","Todo en orden, sigue por aquí."];
 function reassure(){
   if(!route||route.straight||!pos||stationary||speaking||paused||!autoVoice) return;
+  if(!turnVoice()) return;
   if(walkedSinceInstr<320) return;
   if(distToLine(pos,route.line)>25) return;
   const nx=route.steps.find(x=>!x.done); let extra="";
@@ -1947,7 +1973,7 @@ function checkPois(){
   if(!pos||pos.acc>50||stationary||!autoVoice) return;
   for(const p of POIS){
     if(told["poi_"+p.id]) continue;
-    const d=dist(pos,p); if(d>p.r) continue;
+    const d=dist(pos,p); if(d>Math.min(p.r,30)) continue;
     markTold("poi_"+p.id); poiDone(p.id);
     const rd=d<12?"aquí mismo":relDir(bearing(pos,p));
     sayBetween(`Mira, ${rd}: ${p.t}`); feedAdd("★",`<b>${p.n}</b>`); updStoryCount(); walkedSinceSpeech=0; return;
@@ -2092,10 +2118,12 @@ function minsUntil(t){const [h,m]=t.split(":").map(Number);const c=new Date();c.
 function hoursBadge(s){ const n=new Date(); const w=win(s,n.getDay()); if(w&&w.all) return `<span class="pill">Siempre abierto</span>`; const st=statusAt(s,n.getDay(),n.getHours()*60+n.getMinutes()); return `<span class="pill ${st.k==="ok"?"ok":st.k==="warn"?"warn":"bad"}">${st.k==="bad"?"⛔ ":st.k==="warn"?"⚠️ ":""}${st.t||"Abierto"}</span>`; }
 const mapsUrl=s=>{ const from=pos||HOTEL; const far=dist(from,s)*1.25>2200; return `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=${far?"transit":"walking"}`; };
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),3000);}
-function save(){store.set("cdmx_state",{idx,mode,visited,day:today}); if(STOPS.length) store.set("cdmx_active",{day:activeDay,ids:STOPS.map(s=>s.id),idx});}
+function save(){store.set("cdmx_state",{idx,mode,visited,day:today}); if(STOPS.length){ store.set("cdmx_active",{day:activeDay,ids:STOPS.map(s=>s.id),idx}); store.set("cdmx_live",{t:Date.now(),view,mode,idx,id:STOPS[idx]&&STOPS[idx].id}); } }
 function setBg(el,id){ el.setAttribute("style",thumbStyle(id)); el.innerHTML=thumbInner(id); }
 
 function render(){
+  if(view!=="plan" && typeof setPlanFull==="function" && document.body.classList.contains("pfull")) setPlanFull(false);
+  if((view!=="guide"||mode!=="walk") && mapFull) setFull(false);
   $("#plan").classList.toggle("hidden",view!=="plan");
   $("#prog").classList.toggle("hidden",view==="plan"||!STOPS.length);
   $("#bPlanTop").classList.toggle("on",view==="plan"); $("#bList").classList.toggle("hidden",!STOPS.length||view==="plan"); $("#bList").classList.toggle("on",view==="list");
@@ -2111,7 +2139,7 @@ function render(){
     $("#wName").textContent=s.name;
     $("#wBadges").innerHTML=hoursBadge(s)+`<span class="pill">~${s.visit} min de visita</span>`;
     $("#wDir").innerHTML=legDirText(s);
-    $("#bMaps").href=mapsUrl(s);
+    $("#bMaps").href=mapsUrl(s); $("#bAMaps").href=`https://maps.apple.com/?daddr=${s.lat},${s.lng}&dirflg=${dist(pos||HOTEL,s)*1.25>2200?"r":"w"}`;
     if(map){ setTimeout(()=>map.resize(),60); }
   } else {
     { const b=$("#sBg"); b.setAttribute("style",thumbStyle(s.id)); b.innerHTML=thumbInner(s.id); }
@@ -2129,14 +2157,16 @@ function render(){
 function renderList(){
   if(!STOPS.length){ $("#list").innerHTML=""; return; }
   const n=new Date();
-  $("#list").innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn" id="bReorder">🔁 Reordenar desde acá</button><button class="btn" id="bToPlan">🗺️ Editar el plan</button></div>`+STOPS.map((s,i)=>`<button class="it ${visited[s.id]?"done":""} ${i===idx?"cur":""}" data-i="${i}" style="width:100%;text-align:left">
+  $("#list").innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn full" id="bToPlan">🗺️ Editar el plan</button></div>`+STOPS.map((s,i)=>`<button class="it ${visited[s.id]?"done":""} ${i===idx?"cur":""}" data-i="${i}" style="width:100%;text-align:left">
     <div class="th" style="${thumbStyle(s.id)}">${thumbInner(s.id)}<span class="n">${visited[s.id]?"✓":i+1}</span></div>
     <div class="nm"><b>${s.name}</b><span>${hoursText(s,n.getDay())} · ~${s.visit} min</span></div><span class="li-mark ${visited[s.id]?"on":""}" data-m="${i}" role="button" style="display:flex;align-items:center;justify-content:center">${visited[s.id]?"✓":"○"}</span></button>`).join("")+`<p class="note">Toca un lugar para ir hacia él ahora, desde donde estás, aunque no sea el que sigue. Toca ○ / ✓ para marcar lo que ya visitaste.</p>`;
-  $("#bReorder").onclick=()=>{ view="guide"; reorderFromHere(); window.scrollTo({top:0}); };
   $("#bToPlan").onclick=goPlanner;
   document.querySelectorAll("#list .li-mark").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); const s=STOPS[+el.dataset.m]; visited[s.id]=!visited[s.id]; save(); renderList(); refreshMarkers(); $("#prog").innerHTML=STOPS.map((x,i)=>`<i class="${visited[x.id]?"d":""} ${i===idx?"c":""}"></i>`).join(""); });
   document.querySelectorAll("#list .it").forEach(el=>el.onclick=()=>goToPlace(STOPS[+el.dataset.i].id));
 }
+/* llegada: hay que estar de verdad en el lugar */
+function arriveR(s){ return Math.max(15, Math.min(s.r*0.45, 40)) + Math.min(10,(pos&&pos.acc||0)/4); }
+const turnVoice=()=>prefs.turns===true;
 function tick(){
   $("#clock").textContent=hhmm(new Date());
   if(!pos||!STOPS.length||view==="plan") return;
@@ -2144,9 +2174,8 @@ function tick(){
   if(mode!=="walk") return;
   const s=STOPS[idx], d=dist(pos,s);
   // llegada (una sola vez por parada)
-  if(d < s.r + Math.min(25,(pos.acc||0)/2) && !visited[s.id]){ arrive(true); return; }
-  if(pos.acc<45 && !stationary){ const o=STOPS.findIndex((x,i)=>i!==idx && !visited[x.id] && dist(pos,x)<x.r); if(o>=0){ idx=o; startLeg(); toast("¡Pasaron por "+STOPS[o].name+"!"); arrive(true); return; } }
-  if(d<90 && !announcedNear && !told["near_"+s.id] && autoVoice && !stationary){ announcedNear=true; markTold("near_"+s.id); sayBetween(`Ya casi llegan a ${s.name}. Unos ${Math.round(d/10)*10} metros.`); }
+  if(d < arriveR(s) && !visited[s.id]){ arrive(true); return; }
+  if(d<90 && turnVoice() && !announcedNear && !told["near_"+s.id] && autoVoice && !stationary){ announcedNear=true; markTold("near_"+s.id); sayBetween(`Ya casi llegan a ${s.name}. Unos ${Math.round(d/10)*10} metros.`); }
   checkSteps(); checkPois(); maybeReroute(); lookupStreet(); autoStories(); reassure();
 }
 setInterval(()=>{ $("#clock").textContent=hhmm(new Date()); if(!$("#app").classList.contains("hidden")){ if(pos) updateMotion(pos); autoStories(); } },2500);
@@ -2160,10 +2189,8 @@ function arrive(auto){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function nextUnvisited(){
-  /* si siguieron el orden, el siguiente del plan; si saltaron lugares, el pendiente más cercano a donde están */
-  const pend=STOPS.map((s,j)=>j).filter(j=>j!==idx&&!visited[STOPS[j].id]); if(!pend.length) return -1;
-  const skipped=pend.some(j=>j<idx); if(!skipped) return pend[0];
-  const here=pos||STOPS[idx]; return pend.reduce((b,j)=>walkD(here,STOPS[j])<walkD(here,STOPS[b])?j:b,pend[0]); }
+  /* siempre el que sigue en el orden del plan; lo que se haya salteado queda para el final, sin reordenar nada */
+  const n=STOPS.length; for(let k=1;k<n;k++){ const j=(idx+k)%n; if(!visited[STOPS[j].id]) return j; } return -1; }
 function goNext(){
   const nx=nextUnvisited();
   if(nx<0){ say("Terminamos el recorrido. Gracias por caminar la Ciudad de México conmigo, Alex. Ahora pide un Uber o DiDi al aeropuerto, Terminal 1: desde aquí son unos "+Math.round(legMin(walkD(pos||STOPS[idx],HOTEL))+10)+" minutos. Buen vuelo a Santiago.","Fin del recorrido"); toast("🏁 ¡Recorrido completo! Ahora, Uber a la T1"); goPlanner(); return; }
@@ -2184,10 +2211,11 @@ $("#bPlanTop").onclick=()=>{ if(view==="plan"&&STOPS.length){ view="guide"; rend
 
 /* ajustes */
 var openSheet=function(on){ $("#sheet").classList.toggle("on",on); $("#sheetBg").classList.toggle("on",on); if(on){ loadVoices(); syncSet(); } }
-function syncSet(){ document.querySelectorAll("#rateSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.r===rate)); $("#autoSw").classList.toggle("on",autoVoice); }
+function syncSet(){ document.querySelectorAll("#rateSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.r===rate)); $("#autoSw").classList.toggle("on",autoVoice); $("#turnSw").classList.toggle("on",!!prefs.turns); }
 $("#bSet").onclick=()=>openSheet(true);
 $("#sheetBg").onclick=()=>openSheet(false);
 document.querySelectorAll("#rateSeg button").forEach(b=>b.onclick=()=>{ rate=+b.dataset.r; prefs.rate=rate; store.set("cdmx_prefs",prefs); syncSet(); });
+$("#turnSw").onclick=()=>{ prefs.turns=!prefs.turns; store.set("cdmx_prefs",prefs); $("#turnSw").classList.toggle("on",!!prefs.turns); toast(prefs.turns?"🔊 Voy a decir los giros en voz alta":"🔇 Los giros, solo en el mapa"); };
 $("#autoSw").onclick=()=>{ autoVoice=!autoVoice; prefs.auto=autoVoice; store.set("cdmx_prefs",prefs); syncSet(); };
 $("#bTest").onclick=()=>say(VOICE_TEST,"Prueba de voz");
 
@@ -2358,17 +2386,30 @@ function bestPath(start,pts,t0,dow,night){
  return best;
 }
 /* devuelve [{p,night,eta,legM,legD,st}] */
-function buildDay(dayK,start,startMin,skipVisited){
+function buildDay(dayK,start,startMin,skipVisited,fixed){
  const d=DAYS.find(x=>x.k===dayK);
  let items=plan[dayK].map(x=>({p:P(x.id),night:x.night})).filter(x=>x.p && !(skipVisited&&visited[x.p.id]));
- const dayPts=bestPath(start,items.filter(x=>!x.night).map(x=>x.p),startMin,d.dow,false);
+ const byId=id=>items.find(x=>x.p.id===id);
+ const dayPts=fixed?fixed.map(byId).filter(x=>x&&!x.night).map(x=>x.p):bestPath(start,items.filter(x=>!x.night).map(x=>x.p),startMin,d.dow,false);
  const sim=simulate(dayPts,start,startMin,d.dow,false);
- const nightPts=bestPath(sim.last,items.filter(x=>x.night).map(x=>x.p),sim.t,d.dow,true);
+ const nightPts=fixed?fixed.map(byId).filter(x=>x&&x.night).map(x=>x.p):bestPath(sim.last,items.filter(x=>x.night).map(x=>x.p),sim.t,d.dow,true);
  const out=[]; let t=startMin, prev=start;
  const push=(p,night)=>{ const dd=walkD(prev,p), lm=legMin(dd); t+=lm; if(night && t<NIGHT_FROM) t=NIGHT_FROM; if(night&&isMealOnly(p)&&t<DINNER) t=DINNER; const w=win(p,d.dow); let st; if(w&&!w.all&&t<w.o&&w.o-t<=300){ st={k:"warn",t:`Esperas hasta que abra, ${fmt(w.o)}`}; t=w.o; } const eta=t; st=st||statusAt(p,d.dow,eta); out.push({p,night,eta,legD:dd,legM:lm,st}); t+=p.visit; prev=p; };
  dayPts.forEach(p=>push(p,false)); nightPts.forEach(p=>push(p,true));
  return out;
 }
+/* ORDEN FIJO: se calcula una sola vez desde el hotel y se guarda. No cambia por dónde estén ni por la hora.
+   Si agregas un lugar, se intercala donde menos camino suma; si lo sacas, se quita sin tocar el resto. */
+function orderIds(dayK){
+ const ids=plan[dayK].map(x=>x.id); let o=store.get("cdmx_order_"+dayK);
+ if(!Array.isArray(o)||!o.length){ const d=DAYS.find(x=>x.k===dayK); o=buildDay(dayK,{lat:HOTEL.lat,lng:HOTEL.lng},toMin(d.start),false).map(x=>x.p.id); store.set("cdmx_order_"+dayK,o); return o; }
+ o=o.filter(id=>ids.includes(id));
+ ids.filter(id=>!o.includes(id)).forEach(id=>{ const p=P(id); let bi=o.length, bc=Infinity;
+  for(let k=0;k<=o.length;k++){ const a=k?P(o[k-1]):HOTEL, b=k<o.length?P(o[k]):null; const c=walkD(a,p)+(b?walkD(p,b)-walkD(a,b):0); if(c<bc){ bc=c; bi=k; } }
+  o.splice(bi,0,id); });
+ store.set("cdmx_order_"+dayK,o); return o;
+}
+function resetOrder(dayK){ store.set("cdmx_order_"+dayK,null); }
 function dayStart(dayK){ const d=DAYS.find(x=>x.k===dayK); const now=new Date(); const iso=d.date; const todayIso=now.toISOString().slice(0,10); let m=toMin(d.start); if(iso===todayIso){ m=Math.max(m,now.getHours()*60+now.getMinutes()); } return m; }
 
 /* ---------- UI: fichas ---------- */
@@ -2411,7 +2452,7 @@ let lastBuilt=[];
 function planStart(){ return pos && dist(pos,HOTEL)<15000 ? {lat:pos.lat,lng:pos.lng,here:true} : {lat:HOTEL.lat,lng:HOTEL.lng}; }
 function renderItinerary(){
  const d=DAYS.find(x=>x.k===curDay), st=planStart();
- const built=buildDay(curDay,st,dayStart(curDay),false); lastBuilt=built;
+ const built=buildDay(curDay,st,dayStart(curDay),false,orderIds(curDay)); lastBuilt=built;
  const box=$("#itin");
  if(!built.length){ box.innerHTML=`<div class="empty"><b>${d.long}: todavía sin lugares</b><span>Toca + en las fichas de abajo, o usa la sugerencia.</span><button class="btn gold" id="bSuggest">✨ Sugerirme el plan del ${d.label}</button></div>`; $("#bSuggest").onclick=()=>suggest(curDay); $("#planSum").textContent=""; $("#bStart").classList.add("hidden"); return; }
  let html=`<div class="istart"><span class="dot0">${st.here?"📍":"✈️"}</span><span>${st.here?"Desde donde estás":"Desde el aeropuerto (T1)"} · ${fmt(dayStart(curDay))}</span></div>`;
@@ -2433,7 +2474,7 @@ function renderItinerary(){
  html+=`<div class="ileg">✈️ Uber al aeropuerto, Terminal 1 · ${(walkD(end.p,HOTEL)/1000).toFixed(1)} km · ~${Math.round(legMin(walkD(end.p,HOTEL)))+10} min</div>`;
  box.innerHTML=html;
  const warns=built.filter(x=>x.st.k==="bad").length;
- $("#planSum").innerHTML=`<b>${built.length} lugares</b> · ${(km/1000).toFixed(1)} km · terminas ~${fmt(tEnd)}${warns?` · <em class="bad">${warns} con horario en conflicto</em>`:""}<br><span>Ordenado por cercanía${st.here?" desde tu ubicación":" desde el aeropuerto"}.</span>${d.endBy?`<br><span class="${tEnd>toMin(d.endBy)?"bad":""}">✈️ ${d.endNote}${tEnd>toMin(d.endBy)?" · <b>con este plan no llegas: saca algo</b>":" · <b>✓ llegas bien</b>"}</span>`:""}`;
+ $("#planSum").innerHTML=`<b>${built.length} lugares</b> · ${(km/1000).toFixed(1)} km · terminas ~${fmt(tEnd)}${warns?` · <em class="bad">${warns} con horario en conflicto</em>`:""}<br><span>Orden fijo: no cambia aunque te muevas.</span>${d.endBy?`<br><span class="${tEnd>toMin(d.endBy)?"bad":""}">✈️ ${d.endNote}${tEnd>toMin(d.endBy)?" · <b>con este plan no llegas: saca algo</b>":" · <b>✓ llegas bien</b>"}</span>`:""}`;
  $("#bStart").classList.remove("hidden");
  const allDone=built.every(x=>visited[x.p.id]);
  $("#bStart").textContent = allDone?"✓ Día completo · repetir":(built.some(x=>visited[x.p.id])?"Seguir el recorrido →":"Empezar el recorrido →");
@@ -2444,14 +2485,14 @@ function renderItinerary(){
 function suggest(k){
  const s=SUGGEST[k]; const taken=new Set(DAYS.filter(d=>d.k!==k).flatMap(d=>plan[d.k].map(x=>x.id)));
  plan[k]=[...s.day.filter(i=>!taken.has(i)).map(id=>({id,night:false})),...s.night.filter(i=>!taken.has(i)).map(id=>({id,night:true}))];
- savePlan(); renderPlanner(); toast("✨ Plan sugerido. Agrega o quita lo que quieras.");
+ resetOrder(k); savePlan(); renderPlanner(); toast("✨ Plan sugerido. Agrega o quita lo que quieras.");
 }
 let fullArm=false;
 function suggestAll(){
  const any=DAYS.some(d=>plan[d.k].length);
  if(any&&!fullArm){ fullArm=true; toast("Tócalo otra vez para reemplazar tu plan actual por el sugerido"); setTimeout(()=>fullArm=false,5000); return; }
  fullArm=false;
- DAYS.forEach(d=>{ const s=SUGGEST[d.k]; plan[d.k]=[...s.day.map(id=>({id,night:false})),...s.night.map(id=>({id,night:true}))]; });
+ DAYS.forEach(d=>{ const s=SUGGEST[d.k]; plan[d.k]=[...s.day.map(id=>({id,night:false})),...s.night.map(id=>({id,night:true}))]; resetOrder(d.k); });
  savePlan(); renderPlanner(); toast("✨ Plan sugerido: los "+MUST.length+" lugares del plan base y dónde almorzar. Entra en el tiempo de tu escala.");
 }
 function renderCoverage(){
@@ -2478,7 +2519,7 @@ function initPlanMap(){
   pmap.addLayer({id:"proute",type:"line",source:"proute",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e6a92e","line-width":4.5}});
   pmap.addLayer({id:"proute-n",type:"line",source:"proute-n",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#6f7dff","line-width":4,"line-dasharray":[1.2,1.4]}});
   drawPlanMap(true); });
- PLACES.forEach(p=>{ const el=document.createElement("div"); el.className="pm"; el.onclick=e=>{e.stopPropagation(); openPlace(p.id);}; pMarkers[p.id]=new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(pmap); });
+ PLACES.forEach(p=>{ const el=document.createElement("div"); el.className="pm"; el.onclick=e=>{e.stopPropagation(); mapPop(p.id);}; pMarkers[p.id]=new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(pmap); });
  const he=document.createElement("div"); he.className="pm hotel"; he.textContent="✈️"; hotelMk=new maplibregl.Marker({element:he}).setLngLat([HOTEL.lng,HOTEL.lat]).addTo(pmap);
 }
 async function drawPlanMap(fit){
@@ -2500,7 +2541,13 @@ async function drawPlanMap(fit){
  const osrm=async(pts,src)=>{ if(!src||pts.length<2||pts.length>25) return; try{ const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${pts.map(p=>p.lng+","+p.lat).join(";")}?overview=full&geometries=geojson`); const j=await r.json(); if(my===routeSeq&&j.routes&&j.routes[0]) src.setData({type:"Feature",geometry:j.routes[0].geometry}); }catch(e){} };
  osrm(dayP,sD); osrm(nightP,sN);
 }
-function setPlanFull(on){ $("#pmapwrap").classList.toggle("full",on); document.body.classList.toggle("pfull",on); $("#bPFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(pmap){ pmap.resize(); drawPlanMap(true); } },80); }
+let pmapHome=null;
+function setPlanFull(on){
+ /* el mapa ampliado se cuelga directo del body: así ningún contenedor con animación o transform lo descoloca al hacer scroll */
+ const w=$("#pmapwrap");
+ if(on && w.parentNode!==document.body){ pmapHome=document.createComment("pmap"); w.parentNode.insertBefore(pmapHome,w); document.body.appendChild(w); }
+ if(!on && pmapHome){ pmapHome.parentNode.insertBefore(w,pmapHome); pmapHome.remove(); pmapHome=null; }
+ w.classList.toggle("full",on); document.body.classList.toggle("pfull",on); $("#bPFull").textContent=on?"✕":"⛶"; setTimeout(()=>{ if(pmap){ pmap.resize(); drawPlanMap(true); } },80); }
 $("#bPFull").onclick=()=>setPlanFull(!$("#pmapwrap").classList.contains("full"));
 
 /* ---------- ficha de detalle ---------- */
@@ -2551,12 +2598,12 @@ function startDay(){
  unlockAudio(); startCompass(); keepAwake();
  if(!plan[curDay].length){ toast("Primero agrega lugares a tu recorrido"); return; }
  const go=()=>{
-  const st=planStart(); let built=buildDay(curDay,st,dayStart(curDay),true);
-  if(!built.length){ built=buildDay(curDay,st,dayStart(curDay),false); plan[curDay].forEach(x=>visited[x.id]=false); }
-  STOPS=built.map(x=>x.p); idx=0; activeDay=curDay; store.set("cdmx_active",{day:curDay,ids:STOPS.map(s=>s.id)});
+  STOPS=orderIds(curDay).map(P).filter(Boolean); idx=STOPS.findIndex(s=>!visited[s.id]);
+  if(idx<0){ STOPS.forEach(s=>visited[s.id]=false); idx=0; }
+  activeDay=curDay; store.set("cdmx_active",{day:curDay,ids:STOPS.map(s=>s.id),idx});
   rebuildStopMarkers(); view="guide"; mode="walk";
   const intro=!told["intro"]; markTold("intro"); beginLeg(intro);
-  toast(st.here?`📍 Arrancamos por ${STOPS[0].name}, lo más cercano`:`Arrancamos por ${STOPS[0].name}`);
+  toast(`Arrancamos por ${STOPS[idx].name} (parada ${idx+1} de ${STOPS.length})`);
  };
  if(pos){ go(); return; }
  toast("Buscando tu ubicación…"); let done=false;
@@ -2586,9 +2633,9 @@ function goToPlace(id){
  const from=pos?{lat:pos.lat,lng:pos.lng}:null;
  let i=STOPS.findIndex(s=>s.id===id);
  if(!STOPS.length){
-  /* sin recorrido en marcha: arranca por este lugar y sigue con lo que falta del día, ordenado desde ahí */
-  const rest=buildDay(curDay,p,dayStart(curDay)+p.visit,true).map(x=>x.p).filter(q=>q.id!==id);
-  STOPS=[p,...rest]; activeDay=curDay; i=0;
+  /* sin recorrido en marcha: toma el plan en su orden fijo y va directo a este lugar */
+  STOPS=orderIds(curDay).map(P).filter(Boolean); activeDay=curDay; i=STOPS.findIndex(s=>s.id===id);
+  if(i<0){ const f=STOPS.findIndex(s=>!visited[s.id]); i=f<0?STOPS.length:f; STOPS.splice(i,0,p); }
  } else if(i<0){
   /* no estaba en el recorrido: lo intercala como próximo destino, sin perder el resto */
   STOPS.splice(idx,0,p); i=idx;
@@ -2623,8 +2670,13 @@ function enterApp(){
 }
 function restoreActive(){
   const a=store.get("cdmx_active"); if(!a||!a.ids||!a.ids.length) return false;
-  STOPS=a.ids.map(P).filter(Boolean); if(!STOPS.length) return false;
-  activeDay=a.day||curDay; idx=Math.min(a.idx||0,STOPS.length-1); if(visited[STOPS[idx].id]){ const n=STOPS.findIndex(s=>!visited[s.id]); if(n>=0) idx=n; }
+  activeDay=a.day||curDay; const target=a.ids[Math.min(a.idx||0,a.ids.length-1)];
+  /* se retoma con el orden fijo del plan; si ibas a un lugar fuera del plan, se intercala en su lugar */
+  STOPS=(plan[activeDay]&&plan[activeDay].length?orderIds(activeDay):a.ids).map(P).filter(Boolean);
+  if(target&&!STOPS.some(s=>s.id===target)&&P(target)){ const f=STOPS.findIndex(s=>!visited[s.id]); STOPS.splice(f<0?STOPS.length:f,0,P(target)); }
+  if(!STOPS.length) return false;
+  idx=Math.max(0,STOPS.findIndex(s=>s.id===target));
+  if(visited[STOPS[idx].id]&&(store.get("cdmx_live")||{}).mode!=="stop"){ const n=nextUnvisited(); if(n>=0) idx=n; }
   return true;
 }
 $("#go").onclick=()=>{ enterApp(); goPlanner(); };
@@ -2667,6 +2719,46 @@ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.datas
     try{ Object.keys(localStorage).filter(k=>k.startsWith("cdmx_")&&k!=="cdmx_prefs").forEach(k=>localStorage.removeItem(k)); }catch(e){}
     toast("✓ Listo: la app quedó como nueva"); setTimeout(()=>location.replace(location.pathname+"?v="+Date.now()),900);
   }; }
+
+/* si iOS recargó la app mientras caminabas (cambiaste de app, bloqueaste el teléfono), vuelve directo
+   al recorrido, al mismo destino y sin volver a narrar desde el principio */
+(function autoResume(){ try{
+  const live=store.get("cdmx_live"), a=store.get("cdmx_active");
+  if(!live||!a||!a.ids||!a.ids.length||Date.now()-live.t>8*3600*1000||live.view==="plan") return;
+  if(!a.ids.some(id=>!visited[id])) return;
+  const sp=$("#splash"); if(sp) sp.remove();
+  enterApp(); if(!restoreActive()){ goPlanner(); return; }
+  startCompass(); keepAwake(); if(!map) initMap(); else rebuildStopMarkers();
+  if(live.mode==="stop" && STOPS[idx] && visited[STOPS[idx].id]){ mode="stop"; view="guide"; render(); }
+  else { mode="walk"; view="guide"; startLeg(); render(); }
+  setTimeout(()=>{ if(map) map.resize(); },120);
+  toast("↩︎ Seguimos donde estabas: "+STOPS[idx].name);
+}catch(e){} })();
+/* guarda el estado al salir de la app y cada tanto, para poder retomarlo */
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&STOPS.length&&view!=="plan") save(); });
+addEventListener("pagehide",()=>{ if(STOPS.length&&view!=="plan") save(); });
+setInterval(()=>{ if(STOPS.length&&view!=="plan") save(); },15000);
+
+/* ======================= FICHA RÁPIDA AL TOCAR UN PUNTO DEL MAPA ======================= */
+function mapPop(id){
+  const p=P(id); if(!p) return;
+  let el=$("#mpop"); if(!el){ el=document.createElement("div"); el.id="mpop"; document.body.appendChild(el); }
+  const i=STOPS.findIndex(s=>s.id===id), cur=STOPS.length&&i===idx&&view!=="plan";
+  const d=pos?walkD(pos,p):null;
+  const dTx=d==null?"":(d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km")+" a pie · ~"+Math.max(1,Math.round(legMin(d)))+" min";
+  const n=new Date(); const w=win(p,n.getDay()); const stt=w&&w.all?{k:"ok",t:"Siempre abierto"}:statusAt(p,n.getDay(),n.getHours()*60+n.getMinutes());
+  el.innerHTML=`<button class="mp-x" aria-label="Cerrar">✕</button>
+   <div class="mp-top"><div class="mp-th" style="${thumbStyle(id)}">${thumbInner(id)}</div>
+   <div class="mp-tx"><b>${p.name}</b><span>${p.short||""}</span>
+   <em>${i>=0?"Parada "+(i+1)+(visited[id]?" · ✓ visitada":"")+" · ":""}<i class="${stt.k}">${stt.t}</i>${dTx?" · "+dTx:""}</em></div></div>
+   <div class="mp-b">${cur?`<button class="btn" disabled>📍 Es tu destino actual</button>`:`<button class="btn gold" id="mpGo">🧭 Ir ahí</button>`}<button class="btn" id="mpInfo">📖 Ver ficha</button></div>`;
+  el.classList.add("on");
+  el.querySelector(".mp-x").onclick=closeMapPop;
+  const g=$("#mpGo"); if(g) g.onclick=()=>{ closeMapPop(); if(document.body.classList.contains("pfull")) setPlanFull(false); goToPlace(id); };
+  $("#mpInfo").onclick=()=>{ closeMapPop(); if(document.body.classList.contains("pfull")) setPlanFull(false); if(mapFull) setFull(false); openPlace(id); };
+}
+function closeMapPop(){ const el=$("#mpop"); if(el) el.classList.remove("on"); }
+setTimeout(()=>{ try{ if(pmap) pmap.on("click",closeMapPop); if(map) map.on("click",closeMapPop); }catch(e){} },3000);
 
 /* ---- reproductor del prólogo ---- */
 let prolOn=false, lastProl="";
@@ -2757,7 +2849,7 @@ function hardReload(){ try{ stopVoice(); }catch(e){} location.replace(location.p
 async function checkUpdate(){
   try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
     const m=(await r.text()).match(/<meta name="build" content="([^"]+)"/); if(!m||m[1]===BUILD) return;
-    const onTrip=!$("#app").classList.contains("hidden")&&STOPS.length&&view!=="plan";
+    const onTrip=STOPS.length>0;
     if(!onTrip&&!speaking) hardReload(); else toast("✨ Hay una versión nueva. Desliza hacia abajo para actualizar.");
   }catch(e){}
 }

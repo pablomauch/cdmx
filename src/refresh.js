@@ -17,7 +17,7 @@ function hardReload(){ try{ stopVoice(); }catch(e){} location.replace(location.p
 async function checkUpdate(){
   try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
     const m=(await r.text()).match(/<meta name="build" content="([^"]+)"/); if(!m||m[1]===BUILD) return;
-    const onTrip=!$("#app").classList.contains("hidden")&&STOPS.length&&view!=="plan";
+    const onTrip=STOPS.length>0;
     if(!onTrip&&!speaking) hardReload(); else toast("✨ Hay una versión nueva. Desliza hacia abajo para actualizar.");
   }catch(e){}
 }
